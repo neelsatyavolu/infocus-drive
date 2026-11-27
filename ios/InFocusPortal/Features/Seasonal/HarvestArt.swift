@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Flat vector art for the harvest visitors (SwiftUI shapes, no image files), and the seasonal
-/// brand images (`WordmarkHarvest`, `BrandMarkHarvest`, from the Portal's public/thanksgiving/).
+/// brand images (`Wordmark<Season>`, `BrandMark<Season>`, from the Portal's public/thanksgiving/,
+/// public/christmas/ and public/halloween/).
 enum HarvestArt {
     static let leafColors: [Color] = [Color(hex: 0xC2571A), Color(hex: 0xE0892B), Color(hex: 0xA4471C),
                                       Color(hex: 0xD9A21B), Color(hex: 0x8C2F1B)]
@@ -15,9 +16,18 @@ enum HarvestArt {
     static let bone = Color(hex: 0xEFE3C8)
 
     /// The wordmark the app shows today.
-    static var wordmark: String { HarvestPalette.isActive ? "WordmarkHarvest" : "Wordmark" }
+    static var wordmark: String { "Wordmark" + seasonSuffix }
     /// The square mark the app shows today.
-    static var brandMark: String { HarvestPalette.isActive ? "BrandMarkHarvest" : "BrandMark" }
+    static var brandMark: String { "BrandMark" + seasonSuffix }
+
+    private static var seasonSuffix: String {
+        switch SeasonPalette.active {
+        case .thanksgiving?: "Harvest"
+        case .christmas?: "Christmas"
+        case .halloween?: "Halloween"
+        case nil: ""
+        }
+    }
 }
 
 /// A falling leaf: an SF Symbol in one of the harvest colors.

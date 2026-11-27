@@ -1,30 +1,52 @@
 import SwiftUI
 
-/// Settings → Appearance in November: the Thanksgiving theme and the giant turkey, on this iPhone.
+/// Settings → Appearance while a season is on: its theme and extras, on this iPhone. Nov 29–30 both
+/// Thanksgiving's and Christmas's show, so turning Christmas off brings Thanksgiving back.
 struct SeasonalAppearanceRows: View {
-    @State private var season = HarvestSeasonStore.shared
+    @State private var harvest = HarvestSeasonStore.shared
+    @State private var christmas = SeasonStore.christmas
+    @State private var halloween = SeasonStore.halloween
 
     var body: some View {
-        if season.isSeason {
-            Toggle("Thanksgiving theme", isOn: Binding(get: { !season.themeOff }, set: { season.themeOff = !$0 }))
+        if christmas.isSeason {
+            Toggle("Christmas theme", isOn: Binding(get: { !christmas.themeOff }, set: { christmas.themeOff = !$0 }))
                 .tint(Brand.fill)
-            Toggle("Giant turkey", isOn: Binding(get: { !season.turkeyOff }, set: { season.turkeyOff = !$0 }))
+            Toggle("Falling snow", isOn: Binding(get: { !christmas.snowOff }, set: { christmas.snowOff = !$0 }))
                 .tint(Brand.fill)
-                .disabled(season.themeOff)
+                .disabled(christmas.themeOff)
+        }
+        if harvest.isSeason {
+            Toggle("Thanksgiving theme", isOn: Binding(get: { !harvest.themeOff }, set: { harvest.themeOff = !$0 }))
+                .tint(Brand.fill)
+            Toggle("Giant turkey", isOn: Binding(get: { !harvest.turkeyOff }, set: { harvest.turkeyOff = !$0 }))
+                .tint(Brand.fill)
+                .disabled(harvest.themeOff)
+        }
+        if halloween.isSeason {
+            Toggle("Halloween theme", isOn: Binding(get: { !halloween.themeOff }, set: { halloween.themeOff = !$0 }))
+                .tint(Brand.fill)
         }
     }
 }
 
-/// More → Class → Leaderboard, while the season is on. The section is already hidden for the
-/// App Review sample account; this checks again so it never reaches `api/thanksgiving`.
+/// More → Class → Leaderboard: the board of the season that's on (Thanksgiving or Christmas). The
+/// section is already hidden for the App Review sample account; this checks again so it never
+/// reaches the Portal's leaderboard routes.
 struct SeasonalLeaderboardRow: View {
     @Environment(SessionStore.self) private var session
-    @State private var season = HarvestSeasonStore.shared
+    @State private var harvest = HarvestSeasonStore.shared
+    @State private var christmas = SeasonStore.christmas
 
     var body: some View {
-        if season.isOn, session.user?.sampleOnly == false {
-            NavigationLink(value: Route.seasonal(.leaderboard)) {
-                Label("Leaderboard", systemImage: "trophy")
+        if session.user?.sampleOnly == false {
+            if harvest.isOn {
+                NavigationLink(value: Route.seasonal(.leaderboard)) {
+                    Label("Leaderboard", systemImage: "trophy")
+                }
+            } else if christmas.isOn {
+                NavigationLink(value: Route.seasonal(.christmasLeaderboard)) {
+                    Label("Leaderboard", systemImage: "trophy")
+                }
             }
         }
     }

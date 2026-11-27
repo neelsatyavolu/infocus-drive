@@ -1,12 +1,13 @@
 import SwiftUI
 
-/// The Thanksgiving leaderboard (`/thanksgiving`, `GET api/thanksgiving`): the contest, then
-/// everyone's catches this November, ties sharing a rank, the viewer's row marked, and
-/// disqualified accounts under the ranks. The exec review list stays on the web.
-struct LeaderboardScreen: View {
+/// A season's leaderboard (`/thanksgiving` or `/christmas`, `GET api/<season>`): the contest and
+/// its countdown, then everyone's catches this season, ties sharing a rank, the viewer's row marked,
+/// and disqualified accounts under the ranks. While the board is dark (the last hour, until the
+/// reveal) only the viewer's own points show. The exec review list stays on the web.
+struct LeaderboardScreen<Kind: LeaderboardKind & SampleBoard>: View {
     @Environment(SessionStore.self) private var session
     @Environment(\.portalClient) private var client
-    @State private var state: Loadable<HarvestBoard> = .idle
+    @State private var state: Loadable<SeasonBoard<Kind>> = .idle
 
     var body: some View {
         Group {
@@ -16,7 +17,7 @@ struct LeaderboardScreen: View {
             } else {
                 ScrollView {
                     LoadableView(state, retry: { Task { await load() } }) { board in
-                        LeaderboardContent(board: board)
+                        LeaderboardContent<Kind>(board: board)
                     }
                     .padding(Brand.gutter)
                 }
@@ -32,43 +33,45 @@ struct LeaderboardScreen: View {
     private func load() async {
         if state.value == nil { state = .loading }
         do {
-            state = .loaded(try await HarvestAPI.current(client).board())
+            state = .loaded(try await LeaderboardAPI<Kind>.current(client).board())
         } catch {
             // Keep a board already on screen when a refresh fails.
-            if state.value == nil { state = .failed(Loadable<HarvestBoard>.message(for: error)) }
+            if state.value == nil { state = .failed(Loadable<SeasonBoard<Kind>>.message(for: error)) }
         }
     }
 }
 
-private struct LeaderboardContent: View {
-    let board: HarvestBoard
+private struct LeaderboardContent<Kind: LeaderboardKind>: View {
+    let board: SeasonBoard<Kind>
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             VStack(alignment: .leading, spacing: 6) {
-                Eyebrow("Thanksgiving \(String(board.year))")
-                Text("Catch leaves, eat pies, snap wishbones, spot the giant turkey and pardon the ones that strut by (five taps each). Every catch counts one.")
+                Eyebrow("\(Kind.board.season) \(String(board.year))")
+                Text(Kind.board.blurb)
                     .font(.small)
                     .foregroundStyle(Brand.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let contest = board.contest, board.year == Calendar.current.component(.year, from: contest.closesAt) {
-                ContestBanner(text: ContestBannerText(contest: contest, viewerId: board.viewerId))
+                ContestBanner(contest: contest, viewerId: board.viewerId, style: Kind.board)
             }
             if board.viewerDisqualified {
                 DisqualifiedNotice()
             }
-            if board.isEmpty {
-                EmptyStateView(title: "Nobody's on the board yet", message: "Catch a falling leaf or eat a pie on Home and you're first.")
+            if board.isHidden {
+                DarkBoardNotice(points: board.viewerTotal ?? 0, revealLabel: Kind.board.revealLabel)
+            } else if board.isEmpty {
+                EmptyStateView(title: "Nobody's on the board yet", message: Kind.board.emptyMessage)
                     .card()
             } else {
                 VStack(spacing: 0) {
                     ForEach(board.rows) { entry in
-                        BoardRow(entry: entry, isViewer: board.isViewer(entry), disqualified: false)
+                        BoardRow<Kind>(entry: entry, isViewer: board.isViewer(entry), disqualified: false)
                         Divider().overlay(Brand.line)
                     }
                     ForEach(board.disqualified) { entry in
-                        BoardRow(entry: entry, isViewer: board.isViewer(entry), disqualified: true)
+                        BoardRow<Kind>(entry: entry, isViewer: board.isViewer(entry), disqualified: true)
                         Divider().overlay(Brand.line)
                     }
                 }
@@ -80,28 +83,71 @@ private struct LeaderboardContent: View {
     }
 }
 
-/// The contest in big letters (components/thanksgiving/contest-banner.tsx).
+/// The contest in big letters (components/thanksgiving/contest-banner.tsx), with the time left
+/// while it's open, ticking each minute.
 private struct ContestBanner: View {
-    let text: ContestBannerText
+    let contest: LeaderboardContest
+    let viewerId: String?
+    let style: LeaderboardStyle
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(text.headline)
-                .font(.lexend(28, .semibold, relativeTo: .largeTitle))
-                .tracking(-0.5)
+        TimelineView(.everyMinute) { timeline in
+            let text = ContestBannerText(contest: contest, viewerId: viewerId, now: timeline.date, style: style)
+            let left = ContestBannerText.countdown(to: contest.closesAt, now: timeline.date)
+            VStack(alignment: .leading, spacing: 8) {
+                if let left {
+                    Label(left, systemImage: "clock")
+                        .font(.mono(13, .medium))
+                        .monospacedDigit()
+                        .foregroundStyle(Brand.green)
+                }
+                Text(text.headline)
+                    .font(.lexend(28, .semibold, relativeTo: .largeTitle))
+                    .tracking(-0.5)
+                    .foregroundStyle(Brand.foreground)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(text.detail)
+                    .font(.small)
+                    .foregroundStyle(Brand.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+            .background(Brand.greenTint, in: RoundedRectangle(cornerRadius: Brand.radius))
+            .overlay(RoundedRectangle(cornerRadius: Brand.radius).stroke(Brand.green))
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("Leaderboard contest. \(left.map { "\($0). " } ?? "")\(text.headline). \(text.detail)")
+        }
+    }
+}
+
+/// The last hour and until the reveal: the standings are hidden, the viewer's points aren't.
+private struct DarkBoardNotice: View {
+    let points: Int
+    let revealLabel: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label("The board is dark", systemImage: "eye.slash")
+                .font(.lexend(15, .semibold))
                 .foregroundStyle(Brand.foreground)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(text.detail)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text("\(points)")
+                    .font(.mono(28, .semibold, relativeTo: .title))
+                    .monospacedDigit()
+                    .foregroundStyle(Brand.foreground)
+                Text(points == 1 ? "point is yours" : "points are yours")
+                    .font(.small)
+                    .foregroundStyle(Brand.secondary)
+            }
+            Text("Everyone sees only their own points until the winner is revealed at \(revealLabel). Keep playing: it all counts.")
                 .font(.small)
                 .foregroundStyle(Brand.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(Brand.greenTint, in: RoundedRectangle(cornerRadius: Brand.radius))
-        .overlay(RoundedRectangle(cornerRadius: Brand.radius).stroke(Brand.green))
+        .card()
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Leaderboard contest. \(text.headline). \(text.detail)")
     }
 }
 
@@ -123,8 +169,8 @@ private struct DisqualifiedNotice: View {
 }
 
 /// Rank, name and total on top; each kind's count underneath with the web's labels.
-private struct BoardRow: View {
-    let entry: HarvestEntry
+private struct BoardRow<Kind: LeaderboardKind>: View {
+    let entry: SeasonEntry<Kind>
     let isViewer: Bool
     let disqualified: Bool
 
@@ -152,7 +198,7 @@ private struct BoardRow: View {
                         .strikethrough(disqualified)
                         .foregroundStyle(disqualified ? Brand.muted : Brand.foreground)
                 }
-                KindCounts(entry: entry, struck: disqualified)
+                KindCounts<Kind>(entry: entry, struck: disqualified)
             }
         }
         .padding(.horizontal, 14)
@@ -164,13 +210,13 @@ private struct BoardRow: View {
 
     private var accessibilityText: String {
         let place = disqualified ? "Not ranked, disqualified" : "Rank \(entry.rank ?? 0)"
-        let kinds = HarvestKind.allCases.map { "\($0.label) \(entry.count($0))" }.joined(separator: ", ")
+        let kinds = Kind.allCases.map { "\($0.label) \(entry.count($0))" }.joined(separator: ", ")
         return "\(place). \(entry.name)\(isViewer ? ", you" : ""). Total \(entry.total). \(kinds)"
     }
 }
 
-private struct KindCounts: View {
-    let entry: HarvestEntry
+private struct KindCounts<Kind: LeaderboardKind>: View {
+    let entry: SeasonEntry<Kind>
     let struck: Bool
 
     var body: some View {
@@ -181,7 +227,7 @@ private struct KindCounts: View {
     }
 
     @ViewBuilder private var items: some View {
-        ForEach(HarvestKind.allCases, id: \.self) { kind in
+        ForEach(Array(Kind.allCases), id: \.self) { kind in
             HStack(spacing: 4) {
                 Image(systemName: kind.systemImage)
                     .font(.system(size: 11))

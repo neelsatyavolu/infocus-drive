@@ -51,7 +51,7 @@ struct SettingsScreen: View {
                 }
                 .pickerStyle(.segmented)
                 .listRowBackground(Color.clear)
-                SeasonalAppearanceRows() // November: the Thanksgiving theme and giant turkey
+                SeasonalAppearanceRows() // In a season: its theme and extras (Features/Seasonal)
             }
             Section("About") {
                 AboutPortalText()

@@ -63,7 +63,14 @@ final class HarvestSeasonStoreTests: XCTestCase {
     }
 
     private func store() -> HarvestSeasonStore {
-        HarvestSeasonStore(defaults: defaults, calendar: pacific, clock: { [unowned self] in now }, forced: nil)
+        HarvestSeasonStore(defaults: defaults, calendar: pacific, clock: { [unowned self] in now }, forced: nil, gate: gate())
+    }
+
+    /// A Portal that lists only Thanksgiving, for all of November (`GET api/public/seasons`, cached).
+    private func gate() -> SeasonGate {
+        let catalog = SeasonCatalog(seasons: [.init(id: "thanksgiving", start: "11-01", end: "11-30")], priority: ["thanksgiving"])
+        defaults.set(try? JSONEncoder().encode(catalog), forKey: SeasonGate.cacheKey)
+        return SeasonGate(defaults: defaults, calendar: pacific, forced: nil)
     }
 
     func testOnInNovemberAndTheBrandPaletteFollows() {

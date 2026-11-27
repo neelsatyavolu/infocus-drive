@@ -13,10 +13,14 @@ enum Brand {
     static let gutter: CGFloat = 16
 
     // UIKit versions (web view, refresh control, bars).
-    // In November these take the Portal's harvest colors (`HarvestPalette`, globals.css `:root.thanksgiving`).
-    static let uiFill = UIColor.seasonal(UIColor(hex: 0x0B6E3E), harvest: UIColor(hex: 0xA4471C))
+    // In a season these take the Portal's seasonal colors (`SeasonPalette`, globals.css `:root.thanksgiving`,
+    // `:root.christmas`, `:root.halloween`).
+    static let uiFill = UIColor.seasonal(UIColor(hex: 0x0B6E3E), harvest: UIColor(hex: 0xA4471C),
+                                         christmas: UIColor(hex: 0x0A6B3C), halloween: UIColor(hex: 0xB4440A))
     static let uiGreen = UIColor.seasonal(.dynamic(dark: UIColor(hex: 0x2BB36E), light: UIColor(hex: 0x0B6E3E)),
-                                          harvest: .dynamic(dark: UIColor(hex: 0xF2A93B), light: UIColor(hex: 0x9A4A10)))
+                                          harvest: .dynamic(dark: UIColor(hex: 0xF2A93B), light: UIColor(hex: 0x9A4A10)),
+                                          christmas: .dynamic(dark: UIColor(hex: 0x23A05C), light: UIColor(hex: 0x0A6B3C)),
+                                          halloween: .dynamic(dark: UIColor(hex: 0xFF7A1A), light: UIColor(hex: 0xB4440A)))
     static let uiBackground = UIColor.dynamic(dark: UIColor(hex: 0x0F110F), light: UIColor(hex: 0xF4F6F5))
     static let uiText = UIColor.dynamic(dark: UIColor(hex: 0xECEFEA), light: UIColor(hex: 0x0F110F))
 
@@ -37,12 +41,18 @@ enum Brand {
     static let ink = Color(hex: 0x0F110F)
     static let onBrand = Color(hex: 0xECEFEA)
     static let fill = Color(uiFill)
-    static let fillPressed = Color.seasonal(dark: 0x0E7D47, light: 0x085A32, harvestDark: 0xB55322, harvestLight: 0x8A3B14)
+    static let fillPressed = Color.seasonal(dark: 0x0E7D47, light: 0x085A32, harvestDark: 0xB55322, harvestLight: 0x8A3B14,
+                                            christmasDark: 0x0D7C46, christmasLight: 0x08552F,
+                                            halloweenDark: 0xC24E10, halloweenLight: 0x8F3507)
     /// Green for text, links, icons and small marks (never a large fill).
     static let green = Color(uiGreen)
     static let greenTint = Color.seasonal(dark: 0x2BB36E, light: 0x0B6E3E, harvestDark: 0xF2A93B, harvestLight: 0x9A4A10,
-                                          alpha: 0.14)
-    static let recordRed = Color(hex: 0xEE3A2A)
+                                          christmasDark: 0x23A05C, christmasLight: 0x0A6B3C,
+                                          halloweenDark: 0xFF7A1A, halloweenLight: 0xB4440A, alpha: 0.14)
+    /// The LIVE dot. Scarlet at Christmas and Witch Purple at Halloween, like the web's `--brand-red`.
+    static let recordRed = Color(uiColor: .seasonal(UIColor(hex: 0xEE3A2A), harvest: UIColor(hex: 0xEE3A2A),
+                                                    christmas: .dynamic(dark: UIColor(hex: 0xD42B2B), light: UIColor(hex: 0xC42020)),
+                                                    halloween: UIColor(hex: 0x9B5CFF)))
 
     // Status (never Record Red for errors)
     static let danger = Color.dynamic(dark: 0xFF7A8A, light: 0xC21F3A)
@@ -51,25 +61,35 @@ enum Brand {
     static let warningTint = Color.dynamic(dark: 0xF2A516, light: 0xB45309, alpha: 0.14)
 }
 
-/// The Thanksgiving season's colors (November, unless turned off on this device; `HarvestSeason`).
-/// Brand's seasonal colors read `isActive` every time they resolve; `HarvestSeasonStore` sets it and
-/// redraws the app when it changes.
-enum HarvestPalette {
-    private static let state = OSAllocatedUnfairLock(initialState: false)
+/// The season whose colors the app wears now (Features/Seasonal: `SeasonGate` decides, each season's
+/// store sets it, unless it's turned off on this device). Brand's seasonal colors read `active`
+/// every time they resolve; the seasonal root redraws the app when it changes.
+enum SeasonPalette {
+    private static let state = OSAllocatedUnfairLock<SeasonID?>(initialState: nil)
 
-    static var isActive: Bool { state.withLock { $0 } }
+    static var active: SeasonID? { state.withLock { $0 } }
 
-    static func set(_ active: Bool) {
-        state.withLock { $0 = active }
+    static func set(_ season: SeasonID?) {
+        state.withLock { $0 = season }
     }
 }
 
+/// Thanksgiving's colors are showing.
+enum HarvestPalette {
+    static var isActive: Bool { SeasonPalette.active == .thanksgiving }
+}
+
 extension Color {
-    /// Green most of the year, the harvest color while `HarvestPalette` is active.
-    static func seasonal(dark: UInt32, light: UInt32, harvestDark: UInt32, harvestLight: UInt32, alpha: Double = 1) -> Color {
-        Color(uiColor: .seasonal(.dynamic(dark: UIColor(hex: dark, alpha: alpha), light: UIColor(hex: light, alpha: alpha)),
-                                 harvest: .dynamic(dark: UIColor(hex: harvestDark, alpha: alpha),
-                                                   light: UIColor(hex: harvestLight, alpha: alpha))))
+    /// Green most of the year, the season's color while `SeasonPalette` has one.
+    static func seasonal(dark: UInt32, light: UInt32, harvestDark: UInt32, harvestLight: UInt32,
+                         christmasDark: UInt32, christmasLight: UInt32, halloweenDark: UInt32, halloweenLight: UInt32,
+                         alpha: Double = 1) -> Color {
+        func pair(_ dark: UInt32, _ light: UInt32) -> UIColor {
+            .dynamic(dark: UIColor(hex: dark, alpha: alpha), light: UIColor(hex: light, alpha: alpha))
+        }
+        return Color(uiColor: .seasonal(pair(dark, light), harvest: pair(harvestDark, harvestLight),
+                                        christmas: pair(christmasDark, christmasLight),
+                                        halloween: pair(halloweenDark, halloweenLight)))
     }
 
     init(hex: UInt32, alpha: Double = 1) {
@@ -93,8 +113,16 @@ extension UIColor {
         UIColor { $0.userInterfaceStyle == .dark ? dark : light }
     }
 
-    /// `normal`, or `harvest` while `HarvestPalette` is active, resolved for the traits.
-    static func seasonal(_ normal: UIColor, harvest: UIColor) -> UIColor {
-        UIColor { (HarvestPalette.isActive ? harvest : normal).resolvedColor(with: $0) }
+    /// `normal`, or the color for the season `SeasonPalette` has now, resolved for the traits.
+    static func seasonal(_ normal: UIColor, harvest: UIColor, christmas: UIColor, halloween: UIColor) -> UIColor {
+        UIColor { traits in
+            let color = switch SeasonPalette.active {
+            case .thanksgiving?: harvest
+            case .christmas?: christmas
+            case .halloween?: halloween
+            case nil: normal
+            }
+            return color.resolvedColor(with: traits)
+        }
     }
 }

@@ -4,11 +4,9 @@ import UIKit
 
 /// This device's Thanksgiving state: whether it's the season today, the person's choices
 /// (theme off, giant turkey off; Settings → Appearance), whether this year's welcome was seen,
-/// and the leaves and pies caught here. Kept in UserDefaults. Setting `isOn` also flips
-/// `HarvestPalette`, which the Brand colors read.
-///
-/// DEBUG: `-InFocusHarvest on` makes every day November (screenshots, tests); `-InFocusHarvest off`
-/// makes none of them.
+/// and the leaves and pies caught here. Kept in UserDefaults. The season comes from the Portal
+/// (`SeasonGate`: only when `GET api/public/seasons` lists it, and Christmas wins Nov 29–30).
+/// Setting `isOn` also flips `SeasonPalette`, which the Brand colors read.
 @MainActor @Observable
 final class HarvestSeasonStore {
     static let shared = HarvestSeasonStore()
@@ -17,10 +15,11 @@ final class HarvestSeasonStore {
     private let clock: () -> Date
     private let calendar: Calendar
     private let forced: Bool?
+    private let gate: SeasonGate
 
-    /// Today is in November (or forced).
+    /// The Portal lists Thanksgiving for today (or forced): Settings shows its switches.
     private(set) var isSeason = false
-    /// The harvest theme is showing: in season and not turned off here.
+    /// The harvest theme is showing: in season, first in the Portal's order and not turned off here.
     private(set) var isOn = false
 
     var themeOff: Bool {
@@ -36,11 +35,12 @@ final class HarvestSeasonStore {
     private(set) var pies: Int
 
     init(defaults: UserDefaults = .standard, calendar: Calendar = .current,
-         clock: @escaping () -> Date = Date.init, forced: Bool? = HarvestSeasonStore.launchOverride) {
+         clock: @escaping () -> Date = Date.init, forced: Bool? = nil, gate: SeasonGate? = nil) {
         self.defaults = defaults
         self.calendar = calendar
         self.clock = clock
         self.forced = forced
+        self.gate = gate ?? .shared
         themeOff = defaults.bool(forKey: Keys.themeOff)
         turkeyOff = defaults.bool(forKey: Keys.turkeyOff)
         leaves = defaults.integer(forKey: Keys.leaves)
@@ -48,13 +48,14 @@ final class HarvestSeasonStore {
         refresh()
     }
 
-    /// Re-reads the date. Call when the app comes back, at local midnight and when the clock changes.
+    /// Re-reads the date and the Portal's seasons. Call when the app comes back, at local midnight,
+    /// when the clock changes and when another season's switch changes.
     func refresh() {
         let now = clock()
-        isSeason = forced ?? HarvestSeason.isSeason(now, calendar: calendar)
-        let on = isSeason && !themeOff
+        isSeason = forced ?? gate.isInWindow(.thanksgiving, at: now)
+        let on = isSeason && !themeOff && (forced ?? (gate.winner(at: now) == .thanksgiving))
         if on != isOn { isOn = on }
-        HarvestPalette.set(on)
+        SeasonPalette.claim(.thanksgiving, on)
     }
 
     // MARK: Welcome
@@ -81,20 +82,6 @@ final class HarvestSeasonStore {
         return pies
     }
 
-    // MARK: Launch override
-
-    nonisolated static var launchOverride: Bool? {
-        #if DEBUG
-        switch UserDefaults.standard.string(forKey: "InFocusHarvest") {
-        case "on"?: return true
-        case "off"?: return false
-        default: return nil
-        }
-        #else
-        return nil
-        #endif
-    }
-
     enum Keys {
         static let themeOff = "harvest.themeOff"
         static let turkeyOff = "harvest.turkeyOff"
@@ -117,5 +104,12 @@ enum HarvestRedraw {
                 window.setNeedsLayout()
             }
         }
+    }
+}
+
+extension SeasonPalette {
+    /// Puts `season`'s colors on, or takes them off if they're the ones showing.
+    static func claim(_ season: SeasonID, _ on: Bool) {
+        if on { set(season) } else if active == season { set(nil) }
     }
 }
