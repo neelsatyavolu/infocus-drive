@@ -226,6 +226,16 @@ export function emptyRecycle() {
   return request("/api/recycle/empty", { method: "POST" });
 }
 
+/** Recycle auto-delete period for the InFocus Drive share: `{ days, choices, share }` (0 = never). */
+export function getRecycleSettings() {
+  return request("/api/recycle/settings");
+}
+
+/** Set the Recycle auto-delete period (NAS admins). */
+export function setRecycleSettings(days) {
+  return request("/api/recycle/settings", { method: "POST", body: form({ days: String(days) }) });
+}
+
 export function logout() {
   return request("/auth/logout", { method: "POST" });
 }

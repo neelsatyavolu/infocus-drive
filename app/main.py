@@ -42,6 +42,7 @@ import personal_folders
 from email_auth import check_origin, router as email_auth_router
 from meetings_service import internal_router as scribe_internal_router, router as meetings_router
 from wordpress_relay import router as wordpress_router
+import recycle_purge
 import team_cleanup
 import team_dashboard
 import team_files
@@ -141,11 +142,13 @@ async def lifespan(app):
     if os.environ.get("IFD_UPLOAD_WORKER") != "1":
         personal_folders.start_worker()
         team_cleanup.start_worker()
+        recycle_purge.start_worker()
     try:
         yield
     finally:
         personal_folders.stop_worker()
         team_cleanup.stop_worker()
+        recycle_purge.stop_worker()
 
 
 app = FastAPI(title="InFocus Drive", docs_url=None, redoc_url=None, lifespan=lifespan)
@@ -1908,6 +1911,29 @@ def api_empty_recycle(request: Request) -> dict[str, Any]:
             return empty_recycle(user["uid"], user["gid"])
     except FSError as e:
         raise _fs_http(e) from e
+
+
+@app.get("/api/recycle/settings")
+def api_recycle_settings(request: Request) -> dict[str, Any]:
+    """How long the InFocus Drive share's Recycle keeps things (0 = forever)."""
+    _require_user(request)
+    return {"days": recycle_purge.get_days(), "choices": list(recycle_purge.CHOICES),
+            "share": DEFAULT_SHARE}
+
+
+@app.post("/api/recycle/settings")
+def api_set_recycle_settings(request: Request, days: int = Form(...)) -> dict[str, Any]:
+    """Set the Recycle auto-delete period. NAS admins only."""
+    user = _require_user(request)
+    if not is_nas_admin(str(user.get("username") or "")):
+        raise HTTPException(status_code=403, detail="Only NAS admins can change Recycle auto-delete")
+    try:
+        saved = recycle_purge.set_days(days, by=str(user.get("username") or ""))
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+    except OSError as e:
+        raise HTTPException(status_code=500, detail="Could not save the setting") from e
+    return {"days": saved, "choices": list(recycle_purge.CHOICES), "share": DEFAULT_SHARE}
 
 
 @app.post("/api/upload")
