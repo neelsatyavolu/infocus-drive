@@ -101,10 +101,15 @@ async function main(out) {
   if (!certificate) throw new Error(`Apple Distribution certificate ${serial} is not on the team (revoked?)`);
 
   const listed = await api('GET', `/v1/bundleIds/${bundle.id}/profiles?limit=200`);
-  const profiles = await Promise.all(listed.data.map(async (p) => ({
-    ...p,
-    certificateIds: (await api('GET', `/v1/profiles/${p.id}/relationships/certificates`)).data.map((c) => c.id),
-  })));
+  // The bundle's list can still name a profile Apple already deleted (its certificates are a 404): skip it.
+  const profiles = (await Promise.all(listed.data.map(async (p) => {
+    try {
+      return { ...p, certificateIds: (await api('GET', `/v1/profiles/${p.id}/relationships/certificates`)).data.map((c) => c.id) };
+    } catch (err) {
+      if (String(err.message).includes('HTTP 404')) return null;
+      throw err;
+    }
+  }))).filter(Boolean);
   let profile = capabilitiesChanged ? undefined : pickProfile(profiles, certificate.id);
 
   if (!profile) {
