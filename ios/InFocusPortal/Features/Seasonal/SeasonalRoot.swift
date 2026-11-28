@@ -19,6 +19,7 @@ private struct SeasonalRoot: ViewModifier {
     @State private var harvest = HarvestSeasonStore.shared
     @State private var christmas = SeasonStore.christmas
     @State private var halloween = SeasonStore.halloween
+    @State private var extras = HolidayExtras.shared
     @State private var harvestPlay: HarvestPlay?
     @State private var christmasTally: SeasonTally<ChristmasKind>?
     @State private var halloweenPlay: HalloweenPlay?
@@ -84,7 +85,7 @@ private struct SeasonalRoot: ViewModifier {
     /// Every tab and screen (sheets and calls cover it), like the web's goodies on every page.
     private var showsVisitors: Bool {
         active != nil && isClassMember && scenePhase == .active && welcoming == nil && !model.offeringNotifications
-            && router.activeCall == nil
+            && router.activeCall == nil && !extras.off
     }
 
     @ViewBuilder private var visitors: some View {
@@ -154,7 +155,7 @@ private struct SeasonalRoot: ViewModifier {
     // MARK: Welcome
 
     private var welcomeReady: Bool {
-        active != nil && isClassMember && !model.offeringNotifications
+        active != nil && isClassMember && !model.offeringNotifications && !extras.off
     }
 
     private var needsWelcome: Bool {

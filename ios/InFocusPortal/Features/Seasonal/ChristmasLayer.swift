@@ -52,9 +52,12 @@ struct ChristmasLayer: View {
         }
         .onAppear {
             game.reduceMotion = reduceMotion
-            game.start(busy: Self.debugBusy)
+            if !season.visitorsOff { game.start(busy: Self.debugBusy) }
         }
         .onDisappear { game.stop() }
+        .onChange(of: season.visitorsOff) { _, off in
+            if off { game.stop() } else { game.start(busy: Self.debugBusy) }
+        }
         .onChange(of: reduceMotion) { _, still in game.reduceMotion = still }
     }
 

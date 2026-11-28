@@ -32,6 +32,10 @@ final class SeasonStore {
     /// Christmas: no falling snow on this device.
     var snowOff: Bool { didSet { defaults.set(snowOff, forKey: key("snowOff")) } }
 
+    /// Christmas: no visitors (presents, gingerbread, cocoa, the sleigh) on this device; the lights
+    /// and snow stay (the web's Visitors switch).
+    var visitorsOff: Bool { didSet { defaults.set(visitorsOff, forKey: key("visitorsOff")) } }
+
     /// Caught on this device, ever, by the Portal's kind names.
     private(set) var counts: [String: Int]
 
@@ -44,6 +48,7 @@ final class SeasonStore {
         self.gate = gate ?? .shared
         themeOff = defaults.bool(forKey: season.themeOffKey)
         snowOff = defaults.bool(forKey: "\(season.rawValue).snowOff")
+        visitorsOff = defaults.bool(forKey: "\(season.rawValue).visitorsOff")
         counts = defaults.dictionary(forKey: "\(season.rawValue).counts") as? [String: Int] ?? [:]
         refresh()
     }
@@ -139,6 +144,23 @@ final class SeasonStore {
     }
 
     private func key(_ name: String) -> String { "\(season.rawValue).\(name)" }
+}
+
+/// Settings → Appearance → Holiday extras (the web's switch of the same name): off hides every
+/// season's visitors, decorations over the screens, welcome and giant turkey on this device, but keeps
+/// the season's colors. One switch for every holiday; it stays off for later seasons too.
+@MainActor @Observable
+final class HolidayExtras {
+    static let shared = HolidayExtras()
+    private let defaults: UserDefaults
+    static let key = "seasons.extrasOff"
+
+    var off: Bool { didSet { defaults.set(off, forKey: Self.key) } }
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        off = defaults.bool(forKey: Self.key)
+    }
 }
 
 extension SeasonID {

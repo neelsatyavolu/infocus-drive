@@ -281,6 +281,20 @@ final class SeasonStoreTests: XCTestCase {
         christmas.snowOff = true
         XCTAssertTrue(store(.christmas, gate: gate()).snowOff)
     }
+
+    func testVisitorsAndHolidayExtrasSwitchesAreKept() {
+        now = local(2026, 12, 3)
+        let christmas = store(.christmas, gate: gate())
+        XCTAssertFalse(christmas.visitorsOff)
+        christmas.visitorsOff = true
+        XCTAssertTrue(store(.christmas, gate: gate()).visitorsOff)
+        XCTAssertTrue(christmas.isOn, "the theme stays on")
+
+        let extras = HolidayExtras(defaults: defaults)
+        XCTAssertFalse(extras.off)
+        extras.off = true
+        XCTAssertTrue(HolidayExtras(defaults: defaults).off)
+    }
 }
 
 /// Every POST the stub saw, read on the test's thread.
