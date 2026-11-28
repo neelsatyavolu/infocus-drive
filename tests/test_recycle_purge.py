@@ -1,0 +1,119 @@
+import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app"))
+import recycle_purge  # noqa: E402
+from recycle_purge import purge_expired  # noqa: E402
+
+DAY = 86400
+NOW = 1_800_000_000.0
+
+
+def mtime_clock(st: os.stat_result) -> float:
+    # ctime can't be set from a test, so the tests stand mtime in for it.
+    return st.st_mtime
+
+
+def make(path: Path, age_days: float, *, is_dir: bool = False) -> Path:
+    if is_dir:
+        path.mkdir(parents=True, exist_ok=True)
+    else:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"x" * 10)
+    t = NOW - age_days * DAY
+    os.utime(path, (t, t))
+    return path
+
+
+def age(path: Path, age_days: float) -> None:
+    t = NOW - age_days * DAY
+    os.utime(path, (t, t))
+
+
+def purge(bin_dir: Path):
+    return purge_expired(bin_dir, NOW, 30 * DAY, deleted_at=mtime_clock)
+
+
+def test_removes_old_file_keeps_new_file(tmp_path):
+    old = make(tmp_path / "old.txt", 31)
+    new = make(tmp_path / "new.txt", 5)
+    report = purge(tmp_path)
+    assert not old.exists()
+    assert new.exists()
+    assert report.removed == 1
+    assert report.bytes == 10
+
+
+def test_recently_recycled_folder_keeps_its_old_contents(tmp_path):
+    # A folder recycled 2 days ago: its files keep their original, older times.
+    inner = make(tmp_path / "Shows" / "Ep1" / "clip.mov", 200)
+    age(tmp_path / "Shows" / "Ep1", 2)
+    age(tmp_path / "Shows", 2)
+    purge(tmp_path)
+    assert inner.exists()
+
+
+def test_old_folder_removed_whole(tmp_path):
+    make(tmp_path / "Camp" / "a" / "b.txt", 90)
+    age(tmp_path / "Camp" / "a", 90)
+    age(tmp_path / "Camp", 90)
+    report = purge(tmp_path)
+    assert not (tmp_path / "Camp").exists()
+    assert report.removed == 3
+
+
+def test_new_file_recycled_into_old_tree_survives_with_its_parents(tmp_path):
+    # keeptree: #recycle/Shows/ made long ago, a file recycled into it today.
+    stale = make(tmp_path / "Shows" / "old.mov", 60)
+    fresh = make(tmp_path / "Shows" / "new.mov", 1)
+    age(tmp_path / "Shows", 60)
+    purge(tmp_path)
+    assert not stale.exists()
+    assert fresh.exists()
+    assert (tmp_path / "Shows").is_dir()
+
+
+def test_keeps_ugos_desktop_ini_at_bin_root(tmp_path):
+    ini = make(tmp_path / "desktop.ini", 400)
+    nested = make(tmp_path / "Dir" / "desktop.ini", 400)
+    age(tmp_path / "Dir", 400)
+    purge(tmp_path)
+    assert ini.exists()
+    assert not nested.exists()
+
+
+def test_symlink_removed_not_followed(tmp_path):
+    outside = make(tmp_path.parent / f"{tmp_path.name}-outside" / "keep.txt", 400)
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    link = bin_dir / "link"
+    link.symlink_to(outside.parent, target_is_directory=True)
+    t = NOW - 400 * DAY
+    os.utime(link, (t, t), follow_symlinks=False)
+    purge(bin_dir)
+    assert not os.path.lexists(link)
+    assert outside.exists()
+
+
+def test_failure_is_reported_and_others_continue(tmp_path, monkeypatch):
+    bad = make(tmp_path / "bad.txt", 40)
+    good = make(tmp_path / "good.txt", 40)
+    real_unlink = os.unlink
+
+    def flaky(path, *a, **kw):
+        if Path(path).name == "bad.txt":
+            raise PermissionError("nope")
+        return real_unlink(path, *a, **kw)
+
+    monkeypatch.setattr(recycle_purge.os, "unlink", flaky)
+    report = purge(tmp_path)
+    assert bad.exists()
+    assert not good.exists()
+    assert len(report.errors) == 1
+
+
+def test_missing_bin_is_a_no_op(tmp_path):
+    report = purge(tmp_path / "nope")
+    assert report.removed == 0
+    assert report.errors == []

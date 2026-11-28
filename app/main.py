@@ -42,6 +42,7 @@ import personal_folders
 from email_auth import check_origin, router as email_auth_router
 from meetings_service import internal_router as scribe_internal_router, router as meetings_router
 from wordpress_relay import router as wordpress_router
+import recycle_purge
 import team_cleanup
 import team_dashboard
 import team_files
@@ -141,11 +142,13 @@ async def lifespan(app):
     if os.environ.get("IFD_UPLOAD_WORKER") != "1":
         personal_folders.start_worker()
         team_cleanup.start_worker()
+        recycle_purge.start_worker()
     try:
         yield
     finally:
         personal_folders.stop_worker()
         team_cleanup.stop_worker()
+        recycle_purge.stop_worker()
 
 
 app = FastAPI(title="InFocus Drive", docs_url=None, redoc_url=None, lifespan=lifespan)
