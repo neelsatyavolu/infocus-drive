@@ -117,3 +117,58 @@ def test_missing_bin_is_a_no_op(tmp_path):
     report = purge(tmp_path / "nope")
     assert report.removed == 0
     assert report.errors == []
+
+
+# Admin-set retention ------------------------------------------------------------
+
+import pytest  # noqa: E402
+
+from test_team_projects import as_, client, drive  # noqa: E402,F401
+
+
+def test_retention_defaults_to_30_days():
+    assert recycle_purge.get_days() == 30
+
+
+def test_retention_round_trips_and_rejects_odd_values():
+    recycle_purge.set_days(90)
+    assert recycle_purge.get_days() == 90
+    recycle_purge.set_days(0)
+    assert recycle_purge.get_days() == 0
+    with pytest.raises(ValueError):
+        recycle_purge.set_days(45)
+
+
+def test_corrupt_settings_file_falls_back_to_default():
+    from config import get_settings
+
+    Path(get_settings().recycle_settings_path).write_text("{not json")
+    assert recycle_purge.get_days() == 30
+
+
+def test_run_daily_uses_setting_and_never_skips(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(recycle_purge.fsops, "recycle_dir", lambda: tmp_path)
+    monkeypatch.setattr(recycle_purge, "purge_expired",
+                        lambda bin_dir, now, max_age_s: calls.append(max_age_s) or recycle_purge.PurgeReport())
+    recycle_purge.set_days(0)
+    recycle_purge.run_daily()
+    assert calls == []
+    recycle_purge.set_days(60)
+    recycle_purge.run_daily()
+    assert calls == [60 * DAY]
+
+
+def test_settings_api_admin_only(client):
+    r = client.get("/api/recycle/settings", headers=as_("student1"))
+    assert r.status_code == 200
+    assert r.json()["days"] == 30
+    assert 0 in r.json()["choices"]
+    r = client.post("/api/recycle/settings", data={"days": "7"}, headers=as_("student1"))
+    assert r.status_code == 403
+    r = client.post("/api/recycle/settings", data={"days": "7"}, headers=as_("admin1"))
+    assert r.status_code == 200, r.text
+    assert r.json()["days"] == 7
+    assert client.get("/api/recycle/settings", headers=as_("student1")).json()["days"] == 7
+    r = client.post("/api/recycle/settings", data={"days": "8"}, headers=as_("admin1"))
+    assert r.status_code == 400

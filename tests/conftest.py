@@ -27,6 +27,7 @@ def deployment_env(monkeypatch, tmp_path):
     monkeypatch.setenv("CLI_TOKENS_DB_PATH", str(tmp_path / "cli_tokens.sqlite3"))
     monkeypatch.setenv("TEAM_DB_PATH", str(tmp_path / "team_projects.sqlite3"))
     monkeypatch.setenv("TEAM_CLEANUP_ENABLED", "0")
+    monkeypatch.setenv("RECYCLE_SETTINGS_PATH", str(tmp_path / "recycle_settings.json"))
     get_settings.cache_clear()
     yield
     get_settings.cache_clear()

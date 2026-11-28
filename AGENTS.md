@@ -81,7 +81,7 @@ scribe/              infocus-scribe container: headless Chromium meeting listene
 app/cli_tokens.py    Terminal (`infocus` CLI) sign-ins: PKCE codes + hashed bearer tokens
 app/team_projects.py InFocus Cut team projects API (`/api/team/*`); team_store.py = locks/revisions (SQLite), team_files.py = `.fcteam` files as the user; team_media.py = footage routes + `media_changed`; team_dashboard.py = editing dashboard (`/editing`, `EDITING_HOST`)
 app/team_cleanup.py  Daily 03:00 cleanup: notice at 23 days unopened, move to `#recycle` at 30 (`TEAM_CLEANUP_ENABLED`)
-app/recycle_purge.py Daily 04:00: permanently delete `#recycle` entries deleted 30+ days ago (`RECYCLE_PURGE_ENABLED`)
+app/recycle_purge.py Daily 04:00: permanently delete `#recycle` entries older than the admin-set period (default 30 days, or never; `/config/recycle_settings.json`, `RECYCLE_PURGE_ENABLED`)
 app/static/cli-authorize.*  CLI consent page (`/cli/authorize`)
 app/static/cli/install.sh   CLI installer served at `/cli/install.sh`
 cli/                 Go source for the `infocus` CLI (docs/CLI.md)

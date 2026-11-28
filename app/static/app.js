@@ -2,9 +2,9 @@
  * InFocus Drive — file browser front end.
  * Talks to the FastAPI backend in api.js and renders the InFocus design system UI.
  */
-import { bindEmailSignIn } from "./email-sign-in.js?v=20261117-teamproj";
-import * as api from "./api.js?v=20261117-teamproj";
-import { ApiError } from "./api.js?v=20261117-teamproj";
+import { bindEmailSignIn } from "./email-sign-in.js?v=20261128-recycleauto";
+import * as api from "./api.js?v=20261128-recycleauto";
+import { ApiError } from "./api.js?v=20261128-recycleauto";
 import {
   describeKind,
   displayName,
@@ -23,8 +23,8 @@ import {
   isUnderRecycle,
   pathParts,
   previewKind,
-} from "./format.js?v=20261117-teamproj";
-import { $, el, icon, show } from "./dom.js?v=20261117-teamproj";
+} from "./format.js?v=20261128-recycleauto";
+import { $, el, icon, show } from "./dom.js?v=20261128-recycleauto";
 import {
   setQuickScope,
   listFavorites,
@@ -33,7 +33,7 @@ import {
   listRecents,
   pushRecent,
   removePath,
-} from "./quick.js?v=20261117-teamproj";
+} from "./quick.js?v=20261128-recycleauto";
 
 const THEME_KEY = "ifd-theme";
 const VIEW_KEY = "ifd-view";
@@ -1793,6 +1793,9 @@ function renderActionBar() {
     const showEmpty = state.isAdmin && isRecycleRoot(state.path);
     emptyBtn.hidden = !showEmpty;
   }
+  const autoBtn = $("btn-recycle-auto");
+  // The daily purge only runs on the main InFocus Drive share.
+  if (autoBtn) autoBtn.hidden = !(state.isAdmin && isRecycleRoot(state.path) && state.share === "InFocus Drive");
 
   const visible = visibleItems();
   const label = state.loading ? "Loading…" : `${visible.length} item${visible.length === 1 ? "" : "s"}`;
@@ -2471,7 +2474,7 @@ function openPreview(item) {
     downloadItems([item]);
     return;
   }
-  import("./viewer.js?v=20261117-teamproj").then(({ openPreview: openViewer }) => {
+  import("./viewer.js?v=20261128-recycleauto").then(({ openPreview: openViewer }) => {
     openViewer(item, {
       siblings: visibleItems().filter((entry) => previewKind(entry)),
       downloadUrl: api.downloadUrl,
@@ -3241,6 +3244,54 @@ function openEmptyRecycleModal() {
     ]),
   ]);
   openModal(el("div", { class: "modal" }, [body]));
+}
+
+function recycleDaysLabel(days) {
+  if (!days) return "Never";
+  if (days % 365 === 0) return days === 365 ? "1 year" : `${days / 365} years`;
+  return `${days} days`;
+}
+
+async function openRecycleAutoModal() {
+  if (!state.isAdmin) {
+    toast("Only NAS admins can change Recycle auto-delete", "warn");
+    return;
+  }
+  let current;
+  try {
+    current = await api.getRecycleSettings();
+  } catch (error) {
+    handleMutationError(error);
+    return;
+  }
+  const select = el("select", { class: "field", "aria-label": "Delete items from Recycle after" },
+    current.choices.map((d) => el("option", { value: String(d), text: recycleDaysLabel(d), selected: d === current.days })));
+  const error = el("p", { class: "modal__hint", role: "alert" });
+  const save = el("button", { type: "button", class: "btn btn--primary btn--modal", text: "Save" });
+  const submit = async () => {
+    save.disabled = true;
+    error.textContent = "";
+    try {
+      const res = await api.setRecycleSettings(Number(select.value));
+      closeModal();
+      toast(res.days ? `Recycle now deletes items after ${recycleDaysLabel(res.days)}` : "Recycle auto-delete is off");
+    } catch (e) {
+      error.textContent = e.message || "Could not save the setting.";
+      save.disabled = false;
+    }
+  };
+  save.addEventListener("click", submit);
+  const body = el("div", { class: "modal__body" }, [
+    el("h3", { text: "Recycle auto-delete" }),
+    el("p", {
+      class: "modal__hint",
+      text: `Items in ${current.share}’s Recycle are permanently deleted this long after they were deleted. Checked every night at 4 AM, for everyone.`,
+    }),
+    select,
+    error,
+    modalFooter([el("button", { type: "button", class: "btn btn--modal", text: "Cancel", onclick: closeModal }), save]),
+  ]);
+  openModal(el("div", { class: "modal" }, [body]), { onSubmit: submit });
 }
 
 function openMoveModal(items) {
@@ -4888,6 +4939,7 @@ function bindEvents() {
   $("btn-move").addEventListener("click", () => openMoveModal(selectedItems()));
   $("btn-delete").addEventListener("click", () => openDeleteModal(selectedItems()));
   $("btn-empty-recycle")?.addEventListener("click", () => openEmptyRecycleModal());
+  $("btn-recycle-auto")?.addEventListener("click", () => openRecycleAutoModal());
   $("btn-clear-sel").addEventListener("click", () => {
     state.selection.clear();
     render();

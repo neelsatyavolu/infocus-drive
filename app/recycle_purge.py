@@ -1,7 +1,8 @@
-"""Daily purge of anything that has sat in the share's `#recycle` for 30 days.
+"""Daily purge of anything that has sat in the Drive share's `#recycle` too long.
 
 UGOS Samba's recycle module has no expiry, so nothing leaves the bin unless
-someone empties it. This removes what was deleted more than 30 days ago.
+someone empties it. This removes what was deleted more than N days ago, where
+N is set by a Drive admin in the Recycle view (default 30, or never).
 
 When something was deleted: moving a file or folder into the bin (a rename)
 sets its ctime, but the files inside a recycled folder keep their old ones.
@@ -17,6 +18,7 @@ background thread (main process only).
 from __future__ import annotations
 
 import datetime as dt
+import json
 import logging
 import os
 import threading
@@ -32,7 +34,6 @@ from team_cleanup import seconds_until
 log = logging.getLogger("infocus.recycle_purge")
 
 DAY_S = 86400
-MAX_AGE_S = 30 * DAY_S
 RUN_AT_HOUR = 4
 # UGOS keeps its own desktop.ini at the bin root; leave it alone.
 KEEP_AT_ROOT = frozenset({"desktop.ini"})
@@ -94,7 +95,7 @@ def _remove(path: Path, op: Callable[[Path], None], size: int, report: PurgeRepo
     return True
 
 
-def purge_expired(bin_dir: Path, now: float, max_age_s: float = MAX_AGE_S,
+def purge_expired(bin_dir: Path, now: float, max_age_s: float,
                   deleted_at: DeletedAt = _ctime) -> PurgeReport:
     """Remove every entry in `bin_dir` deleted more than `max_age_s` ago."""
     report = PurgeReport()
@@ -104,10 +105,56 @@ def purge_expired(bin_dir: Path, now: float, max_age_s: float = MAX_AGE_S,
     return report
 
 
-def run_daily() -> PurgeReport:
-    report = purge_expired(fsops.recycle_dir(), time.time())
-    log.info("Recycle purge: removed %d entries (%d bytes), %d errors",
-             report.removed, report.bytes, len(report.errors))
+# Admin-set retention ------------------------------------------------------------
+# A small JSON file on the root-only /config mount; 0 days means never purge.
+
+CHOICES = (0, 7, 14, 30, 60, 90, 180, 365)
+DEFAULT_DAYS = 30
+
+
+def _settings_path() -> Path:
+    return Path(get_settings().recycle_settings_path)
+
+
+def get_days() -> int:
+    """Days an entry stays in the bin before the purge removes it (0 = never)."""
+    try:
+        with fsops.as_root():
+            data = json.loads(_settings_path().read_text())
+        days = int(data["days"])
+    except FileNotFoundError:
+        return DEFAULT_DAYS
+    except (OSError, ValueError, TypeError, KeyError) as e:
+        log.warning("Recycle settings unreadable (%s); using %d days", e, DEFAULT_DAYS)
+        return DEFAULT_DAYS
+    return days if days in CHOICES else DEFAULT_DAYS
+
+
+def set_days(days: int, by: str = "") -> int:
+    if days not in CHOICES:
+        raise ValueError(f"Choose one of: {', '.join(map(str, CHOICES))} days")
+    path = _settings_path()
+    tmp = path.with_name(path.name + ".tmp")
+    try:
+        with fsops.as_root():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            tmp.write_text(json.dumps({"days": days}))
+            os.replace(tmp, path)
+    except OSError:
+        log.exception("Could not save Recycle settings to %s", path)
+        raise
+    log.info("Recycle auto-delete set to %d days by %s", days, by or "?")
+    return days
+
+
+def run_daily() -> PurgeReport | None:
+    days = get_days()
+    if days == 0:
+        log.info("Recycle purge: off (admin set to never)")
+        return None
+    report = purge_expired(fsops.recycle_dir(), time.time(), max_age_s=days * DAY_S)
+    log.info("Recycle purge (%d days): removed %d entries (%d bytes), %d errors",
+             days, report.removed, report.bytes, len(report.errors))
     for err in report.errors[:20]:
         log.warning("Recycle purge could not remove %s", err)
     return report

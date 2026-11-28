@@ -41,8 +41,9 @@ class Settings(BaseSettings):
     team_lock_ttl_s: int = 120
     # Daily 03:00 cleanup of team projects nobody opened for 30 days (app/team_cleanup.py).
     team_cleanup_enabled: bool = True
-    # Daily 04:00 purge of `#recycle` entries deleted over 30 days ago (app/recycle_purge.py).
+    # Daily 04:00 purge of old `#recycle` entries (app/recycle_purge.py); admins set the days.
     recycle_purge_enabled: bool = True
+    recycle_settings_path: str = "/config/recycle_settings.json"
 
     session_cookie: str = "infocus_drive_session"
     session_max_age: int = 60 * 60 * 24 * 5  # 5 days

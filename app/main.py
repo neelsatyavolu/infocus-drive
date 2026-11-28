@@ -1913,6 +1913,29 @@ def api_empty_recycle(request: Request) -> dict[str, Any]:
         raise _fs_http(e) from e
 
 
+@app.get("/api/recycle/settings")
+def api_recycle_settings(request: Request) -> dict[str, Any]:
+    """How long the InFocus Drive share's Recycle keeps things (0 = forever)."""
+    _require_user(request)
+    return {"days": recycle_purge.get_days(), "choices": list(recycle_purge.CHOICES),
+            "share": DEFAULT_SHARE}
+
+
+@app.post("/api/recycle/settings")
+def api_set_recycle_settings(request: Request, days: int = Form(...)) -> dict[str, Any]:
+    """Set the Recycle auto-delete period. NAS admins only."""
+    user = _require_user(request)
+    if not is_nas_admin(str(user.get("username") or "")):
+        raise HTTPException(status_code=403, detail="Only NAS admins can change Recycle auto-delete")
+    try:
+        saved = recycle_purge.set_days(days, by=str(user.get("username") or ""))
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+    except OSError as e:
+        raise HTTPException(status_code=500, detail="Could not save the setting") from e
+    return {"days": saved, "choices": list(recycle_purge.CHOICES), "share": DEFAULT_SHARE}
+
+
 @app.post("/api/upload")
 async def api_upload(
     request: Request,

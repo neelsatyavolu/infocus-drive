@@ -180,7 +180,7 @@ No React/build step. ES modules:
 - Resizable width (`--sidebar-width`, localStorage `ifd-sidebar-w`, 180–480px).
 - Nested folder **tree**: lazy `listFiles`, expand on navigate, chevron toggle.
 - `#recycle` display name: **🗑️ Recycle** (`displayName` in `format.js`).
-- `#recycle` auto-empties: `app/recycle_purge.py` runs daily at 04:00 and permanently removes anything deleted more than 30 days ago (deletion time = newest ctime of the entry and its folders inside the bin; UGOS's root `desktop.ini` is kept). Off with `RECYCLE_PURGE_ENABLED=false`.
+- `#recycle` auto-empties: `app/recycle_purge.py` runs daily at 04:00 on the InFocus Drive share and permanently removes anything deleted more than N days ago (deletion time = newest ctime of the entry and its folders inside the bin; UGOS's root `desktop.ini` is kept). NAS admins set N in the Recycle view (**Auto-delete**: never, 7, 14, 30 (default), 60, 90, 180, 365) via `GET/POST /api/recycle/settings`; stored in `/config/recycle_settings.json`. Worker off with `RECYCLE_PURGE_ENABLED=false`.
 - Light theme: full `--sb-*` light tokens (not permanent dark rail).
 
 ### Selection & open
