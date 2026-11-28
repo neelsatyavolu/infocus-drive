@@ -73,12 +73,40 @@ final class SeasonStore {
 
     func count(_ kind: String) -> Int { counts[kind] ?? 0 }
 
-    /// Adds one and returns the new count.
+    /// Adds one and returns the new count shown (`shown`).
     @discardableResult
     func bump(_ kind: String) -> Int {
         counts[kind, default: 0] += 1
         defaults.set(counts, forKey: key("counts"))
-        return counts[kind] ?? 0
+        unsent[kind, default: 0] += 1
+        return shown(kind)
+    }
+
+    // MARK: Counts from every device
+
+    /// This year's catches by kind as the Portal last counted them (every device), or nil before it
+    /// first answered.
+    private(set) var synced: [String: Int]?
+    /// Caught here since then and not counted by the Portal yet.
+    private var unsent: [String: Int] = [:]
+
+    /// What the counters show: the Portal's count plus what's still on its way, or this device's own
+    /// count before the Portal has answered.
+    func shown(_ kind: String) -> Int {
+        guard let synced else { return count(kind) }
+        return (synced[kind] ?? 0) + (unsent[kind] ?? 0)
+    }
+
+    /// The Portal's count arrived (`GET`'s `viewerCounts` or a send's `counts`). `sent` are the kinds
+    /// of the batch it answered, now inside its count.
+    func applySynced(_ counts: [String: Int], sent: [String] = []) {
+        settle(sent)
+        synced = counts
+    }
+
+    /// Catches the Portal refused for good: they'll never be in its count.
+    func settle(_ kinds: [String]) {
+        for kind in kinds { unsent[kind] = max(0, (unsent[kind] ?? 0) - 1) }
     }
 
     // MARK: Carry-over

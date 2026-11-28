@@ -20,6 +20,7 @@ struct MainTabView: View {
                 NavigationStack(path: router.path(tab)) {
                     root(for: tab)
                         .modifier(SampleTagToolbar(isSample: session.user?.sampleOnly == true))
+                        .seasonCounter(on: tab)
                         .navigationDestination(for: Route.self) { RouteDestination(route: $0) }
                 }
                 .contentMargins(.horizontal, Self.readableInset(for: width), for: .scrollContent)

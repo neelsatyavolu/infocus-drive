@@ -6,10 +6,16 @@ import Foundation
 struct LeaderboardAPI<Kind: LeaderboardKind & SampleBoard>: Sendable {
     var board: @Sendable () async throws -> SeasonBoard<Kind>
     var send: @Sendable (SeasonBatch<Kind>) async throws -> Void
+    /// The same POST, answering the viewer's catches by kind afterwards (`counts`, every device).
+    var sendCounting: @Sendable (SeasonBatch<Kind>) async throws -> [String: Int]? = { _ in nil }
 
     static func live(_ client: PortalClient) -> Self {
         Self(board: { try await client.get(Kind.board.path) },
-             send: { batch in try await client.post(Kind.board.path, body: batch) })
+             send: { batch in try await client.post(Kind.board.path, body: batch) },
+             sendCounting: { batch in
+                 let reply: SeasonSendReply = try await client.post(Kind.board.path, body: batch)
+                 return reply.counts
+             })
     }
 
     static func current(_ client: PortalClient) -> Self {
@@ -26,6 +32,11 @@ struct LeaderboardAPI<Kind: LeaderboardKind & SampleBoard>: Sendable {
             send: { _ in }
         )
     }
+}
+
+/// `POST api/<season>`'s answer: the viewer's catches by kind, from every device.
+struct SeasonSendReply: Decodable, Sendable {
+    var counts: [String: Int]?
 }
 
 /// A fictional board for DEBUG stub sessions.

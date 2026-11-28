@@ -1,13 +1,12 @@
 import SwiftUI
 
-/// Christmas over Home: a string of lights along the top, gentle snow, and the visitors (presents,
+/// Christmas over every tab: a string of lights along the top, gentle snow, and the visitors (presents,
 /// a gingerbread man, cocoa, Santa's sleigh, a rare shooting star). Only the visitors take taps;
 /// everything between them reaches Home underneath. With Reduce Motion the lights stay, the snow
 /// stops and only still cocoa comes.
 struct ChristmasLayer: View {
     let tally: SeasonTally<ChristmasKind>
     let season: SeasonStore
-    @Environment(Router.self) private var router
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var game = ChristmasGame()
 
@@ -49,7 +48,6 @@ struct ChristmasLayer: View {
                 .frame(width: size.width, height: size.height, alignment: .topLeading)
             }
             .overlay(alignment: .top) { GarlandArt(width: size.width) }
-            .overlay(alignment: .topTrailing) { counter.padding(.top, 18).padding(.trailing, Brand.gutter) }
             .overlay(alignment: .top) { SeasonNoteView(note: game.visitors.note).padding(.top, 66).padding(.horizontal, Brand.gutter) }
         }
         .onAppear {
@@ -186,19 +184,13 @@ struct ChristmasLayer: View {
         }
     }
 
-    /// Gingerbread men and cocoa together, as the web counts them.
-    private var treats: Int {
-        season.count(ChristmasKind.gingerbread.rawValue) + season.count(ChristmasKind.cocoa.rawValue)
-    }
+    /// Gingerbread men and cocoa together, as the web counts them (every device).
+    private var treats: Int { season.christmasTreats }
+}
 
-    // MARK: Counter
-
-    private var counter: some View {
-        let gifts = season.count(ChristmasKind.gifts.rawValue)
-        return SeasonCounter(
-            items: [.init(systemImage: "gift.fill", count: gifts), .init(systemImage: "mug.fill", count: treats)],
-            accessibilityText: "\(gifts) presents and \(treats) treats caught on this iPhone. Open the leaderboard.",
-            open: { router.push(.seasonal(.christmasLeaderboard), on: .home) }
-        )
-    }
+extension SeasonStore {
+    /// Christmas presents caught, every device (the web's "12 presents").
+    var christmasGifts: Int { shown(ChristmasKind.gifts.rawValue) }
+    /// Gingerbread men and cocoa together, every device.
+    var christmasTreats: Int { shown(ChristmasKind.gingerbread.rawValue) + shown(ChristmasKind.cocoa.rawValue) }
 }

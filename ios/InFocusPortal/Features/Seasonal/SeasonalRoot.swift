@@ -41,6 +41,7 @@ private struct SeasonalRoot: ViewModifier {
             .task(id: welcomeReady) { await welcomeIfNeeded() }
             .task { await refreshAtMidnight() }
             .task { await loadSeasons() }
+            .task(id: christmasCountsKey) { await loadChristmasCounts() }
             .onAppear { makePlays() }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
                 refreshAll()
@@ -50,6 +51,7 @@ private struct SeasonalRoot: ViewModifier {
                 case .active:
                     refreshAll()
                     Task { await loadSeasons() }
+                    Task { await loadChristmasCounts() }
                 case .background: flushInBackground()
                 default: break
                 }
@@ -79,10 +81,10 @@ private struct SeasonalRoot: ViewModifier {
         model.phase == .signedIn && session.user != nil && session.user?.sampleOnly == false
     }
 
-    /// Home's root, in front, with nothing over it.
+    /// Every tab and screen (sheets and calls cover it), like the web's goodies on every page.
     private var showsVisitors: Bool {
         active != nil && isClassMember && scenePhase == .active && welcoming == nil && !model.offeringNotifications
-            && router.selectedTab == .home && (router.paths[.home] ?? []).isEmpty && router.activeCall == nil
+            && router.activeCall == nil
     }
 
     @ViewBuilder private var visitors: some View {
@@ -109,6 +111,19 @@ private struct SeasonalRoot: ViewModifier {
         refreshAll()
     }
 
+    /// Reloads the Christmas totals when the season comes on or someone else signs in.
+    private var christmasCountsKey: String? {
+        christmas.isOn && isClassMember ? session.user?.email : nil
+    }
+
+    /// The viewer's Christmas catches from every device (`GET api/christmas`'s `viewerCounts`), for
+    /// the counter in the top bar and the "+1 · 12 presents" cheers.
+    private func loadChristmasCounts() async {
+        guard christmasCountsKey != nil, !SampleMode.isOn else { return }
+        guard let board = try? await ChristmasAPI.current(client).board(), let counts = board.viewerCounts else { return }
+        christmas.applySynced(counts)
+    }
+
     private func makePlays() {
         let client = client
         if harvestPlay == nil {
@@ -121,7 +136,11 @@ private struct SeasonalRoot: ViewModifier {
             harvestPlay = HarvestPlay(tally: tally, firstGiantIn: firstGiant)
         }
         if christmasTally == nil {
-            let tally = SeasonTally<ChristmasKind>(send: { batch in try await ChristmasAPI.current(client).send(batch) })
+            let store = christmas
+            let tally = SeasonTally<ChristmasKind>(send: { batch in
+                let counts = try await ChristmasAPI.current(client).sendCounting(batch)
+                if let counts { await store.applySynced(counts, sent: batch.catches.map(\.kind.rawValue)) }
+            })
             christmas.connect(tally)
             christmasTally = tally
         }
@@ -221,6 +240,7 @@ extension SeasonStore {
         tally.carryOver = carryOver
         tally.onCarried = { [weak self] in self?.carried() }
         tally.onRefused = { [weak self] batch, error in
+            self?.settle(batch.map(\.kind.rawValue))
             guard case PortalError.notFound = error else { return }
             self?.keepUnsynced(batch.map(\.kind.rawValue))
         }

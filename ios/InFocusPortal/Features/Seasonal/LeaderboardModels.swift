@@ -168,6 +168,8 @@ struct SeasonBoard<Kind: LeaderboardKind>: Decodable, Equatable, Sendable {
     var hidden: Bool?
     /// The viewer's own points, ranked or not.
     var viewerTotal: Int?
+    /// The viewer's own catches by kind, from every device (Christmas), even while the board is dark.
+    var viewerCounts: [String: Int]?
 
     var isHidden: Bool { hidden == true }
 

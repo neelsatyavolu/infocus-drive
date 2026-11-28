@@ -256,6 +256,25 @@ final class SeasonStoreTests: XCTestCase {
         XCTAssertNil(christmas.carryOver, "once a year")
     }
 
+    func testCountersShowThePortalsTotalsPlusWhatsOnItsWay() {
+        now = local(2026, 12, 3)
+        let christmas = store(.christmas, gate: gate())
+        XCTAssertEqual(christmas.bump("gifts"), 1, "this device's own count before the Portal answers")
+
+        christmas.applySynced(["gifts": 40, "cocoa": 2])
+        XCTAssertEqual(christmas.shown("gifts"), 41, "every device, plus the catch not sent yet")
+        XCTAssertEqual(christmas.christmasTreats, 2)
+
+        XCTAssertEqual(christmas.bump("gifts"), 42)
+        christmas.applySynced(["gifts": 42, "cocoa": 2], sent: ["gifts", "gifts"])
+        XCTAssertEqual(christmas.shown("gifts"), 42, "the sent batch is inside the Portal's count now")
+
+        christmas.bump("cocoa")
+        christmas.settle(["cocoa"])
+        XCTAssertEqual(christmas.shown("cocoa"), 2, "a refused catch never counts")
+        XCTAssertEqual(christmas.count("gifts"), 2, "this device's own count is kept as before")
+    }
+
     func testSnowSwitchIsKept() {
         now = local(2026, 12, 3)
         let christmas = store(.christmas, gate: gate())
