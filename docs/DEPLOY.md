@@ -70,7 +70,7 @@ SSH_OPTS=(-o PubkeyAuthentication=no -o PreferredAuthentications=password
           -o ServerAliveCountMax=20 -o NumberOfPasswordPrompts=1)
 
 # Smoke one hop before copying
-sshpass -e ssh "${SSH_OPTS[@]}" "$NAS_SSH_USER@$NAS_SSH_HOST" \
+scripts/nas-ssh.sh "${SSH_OPTS[@]}" "$NAS_SSH_USER@$NAS_SSH_HOST" \
   "hostname; test -d '$NAS_DEPLOY_PATH' && echo drive_ok"
 ```
 
@@ -104,7 +104,7 @@ COPYFILE_DISABLE=1 tar czf - \
   --exclude '__pycache__' --exclude '.DS_Store' \
   --exclude '.agmux' --exclude '.grok' --exclude '.claude' \
   . \
-  | sshpass -e ssh "${SSH_OPTS[@]}" "$NAS_SSH_USER@$NAS_SSH_HOST" \
+  | scripts/nas-ssh.sh "${SSH_OPTS[@]}" "$NAS_SSH_USER@$NAS_SSH_HOST" \
       "tar xzf - -C '$NAS_DEPLOY_PATH'"
 ```
 
@@ -155,9 +155,9 @@ Hard-refresh the browser after deploy (CF + browser cache).
 
 | Problem | Cause / fix |
 |---------|-------------|
-| `Permission denied` with agent keys | Use `PubkeyAuthentication=no` + password via `sshpass -e` |
+| `Permission denied` with agent keys | Use `PubkeyAuthentication=no` + password via `scripts/nas-ssh.sh` |
 | Immediate `Permission denied` | Check `SSHPASS` was read correctly (`test "${#SSHPASS}" -ge 8`). Do not print the password |
-| Intermittent `Permission denied (publickey,password)` | Access/password race; **retry with backoff** (`scripts/deploy-rebuild.sh`). Wait ~10–30s after a burst of failures |
+| Intermittent `Permission denied (publickey,password)` | `sshpass` on macOS: ssh sometimes can't open its pseudo-terminal (`-v` shows `read_passphrase: can't open /dev/tty`) and sends an empty password. Use `scripts/nas-ssh.sh`, which passes `SSHPASS` through `SSH_ASKPASS` instead |
 | `tls: … certificate is not trusted` | **SSL inspection** MITM on your network. Leave network / install CA. cloudflared will not connect until TLS verifies |
 | NAS LAN IP timeout / refused | Normal off-site; use the Access hostname |
 | `ControlMaster` / mux “Connection reset” | Do not multiplex SSH over Access; one-shot per attempt |

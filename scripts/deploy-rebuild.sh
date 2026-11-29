@@ -21,7 +21,7 @@ SSH_OPTS=(-o PubkeyAuthentication=no -o PreferredAuthentications=password
           -o ServerAliveCountMax=20 -o NumberOfPasswordPrompts=1)
 
 run_rebuild() {
-  sshpass -e ssh "${SSH_OPTS[@]}" "$NAS_SSH_USER@$NAS_SSH_HOST" "bash -s" <<REMOTE
+  "$(dirname "$0")/nas-ssh.sh" "${SSH_OPTS[@]}" "$NAS_SSH_USER@$NAS_SSH_HOST" "bash -s" <<REMOTE
 set -euo pipefail
 echo "host=\$(hostname)"
 if [ -n "$TAG" ]; then grep -o 'v=$TAG' $NAS_DEPLOY_PATH/app/static/index.html | head -3; fi
