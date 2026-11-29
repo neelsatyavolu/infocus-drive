@@ -2,9 +2,11 @@ package davfs
 
 import (
 	"bytes"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"testing"
 	"time"
 )
@@ -64,13 +66,16 @@ func TestPacedVideoCopyIsComplete(t *testing.T) {
 // Other files and bounded ranges are never paced.
 func TestOnlyVideoDownloadsArePaced(t *testing.T) {
 	data := patterned(40 << 20)
-	_, _, dav := newRevDrive(t, "a.bin", data)
-	start := time.Now()
+	d, _, dav := newRevDrive(t, "a.bin", data)
 	if got, err := io.ReadAll(openStream(t, dav, "a.bin").Body); err != nil || !bytes.Equal(got, data) {
 		t.Fatalf("read: %v", err)
 	}
-	if took := time.Since(start); took >= paceFor/2 {
-		t.Fatalf("a non-video read took %v", took)
+	// Unpaced, the third chunk is a full readChunk (paced ones are 1 MiB).
+	third := fmt.Sprintf("bytes=%d-%d", chunkSize(0)+chunkSize(1), chunkSize(0)+chunkSize(1)+readChunk-1)
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if !slices.Contains(d.ranges, third) {
+		t.Fatalf("a non-video read was paced: ranges %v", d.ranges)
 	}
 }
 
