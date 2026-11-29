@@ -51,6 +51,7 @@ import team_media
 import team_members
 import team_projects
 import team_web_access
+import transfer_tokens
 from ugos_sso import router as ugos_sso_router
 from file_links import (
     DEFAULT_DAYS,
@@ -416,6 +417,19 @@ def api_lan_proof(request: Request, nonce: str = Query("", max_length=128)) -> d
     return {"proof": _lan_proof(nonce)}
 
 
+@app.post("/api/transfer-token")
+def api_transfer_token(request: Request) -> dict[str, Any]:
+    """A bearer for the page's second (cookie-less) bulk connection; see transfer_tokens.
+
+    Cookie only, and never alongside an Authorization header: block_cross_site_writes
+    skips its origin check for bearer requests, so one must not reach the cookie here.
+    """
+    if _bearer_token(request) is not None:
+        raise HTTPException(status_code=401, detail="Sign in to the Drive in this browser")
+    user = _require_session_user(request)
+    return {"token": transfer_tokens.mint(settings.session_secret, user), "expires_in": transfer_tokens.TTL_S}
+
+
 @app.post("/api/cli/lan-token")
 def api_cli_lan_token(request: Request, nonce: str = Form("", max_length=128),
                       proof: str = Form("", max_length=128)) -> dict[str, Any]:
@@ -455,6 +469,11 @@ def _require_user(request: Request) -> dict[str, Any]:
     token = _bearer_token(request)
     if token is None:
         return _require_session_user(request)
+    if token.startswith(transfer_tokens.PREFIX):
+        user = transfer_tokens.verify(settings.session_secret, token)
+        if user is None or request.url.path not in transfer_tokens.BULK_PATHS:
+            raise HTTPException(status_code=401, detail="Transfer sign-in expired")
+        return user
     if token.startswith(LAN_TOKEN_PREFIX):
         user = _lan_token_user(request, token)
         if user is None:
@@ -484,7 +503,7 @@ def _active_share(request: Request, user: dict[str, Any]) -> str:
     /api/me should omit the share header so a stale client default does not
     wipe a previously chosen share on reload.
     """
-    via_cli = "cli_token_id" in user
+    via_cli = "cli_token_id" in user or bool(user.get("transfer_token"))
     requested = (
         request.query_params.get("share")
         or request.headers.get("X-Drive-Share")
