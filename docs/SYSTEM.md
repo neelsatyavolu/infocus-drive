@@ -310,6 +310,7 @@ infocus-packages can store cycle media on the NAS via a **service API** (not end
 | `GET /api/service/file` | Download/stream (Range); query token or bearer |
 | `GET /api/service/list?path=` | List a folder (bearer only): `{ path, items: [{ name, path, isDir, size, mtime }] }`, no dotfiles or `#recycle` |
 | `DELETE /api/service/file` | Delete |
+| `GET /api/service/youtube/transcript/{id}` | A public YouTube video's English captions read with yt-dlp (manual over automatic): `{ videoId, language, automatic, segments: [{ start, text }] }`. For the Portal's Coverage Map political-lean check; nothing is stored (`app/youtube_transcripts.py`) |
 
 **Read roots vs write roots.** Writes (`ensure-dir`, `upload`, `upload/*`, `DELETE`, and `rw`/`w` tokens) work only under Package Cycles and Package Storage. Reads (`list`, `file`, and `r` tokens) also cover `SHOWS_ROOT` (default `Shows/`), where the switcher's recordings land. The Portal's automatic show editor lists it and hands the editing Mac short-lived `r` tokens, so the Mac needs no Drive sign-in. Every write to `SHOWS_ROOT` is refused with 403. `PACKAGES_SERVICE_USER` must be able to read that folder on the NAS: give it read (not write) on `Shows/` in the share's permissions.
 
