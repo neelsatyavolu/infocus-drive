@@ -42,6 +42,7 @@ import personal_folders
 from email_auth import check_origin, router as email_auth_router
 from meetings_service import internal_router as scribe_internal_router, router as meetings_router
 from wordpress_relay import router as wordpress_router
+from youtube_transcripts import router as youtube_transcripts_router
 import recycle_purge
 import team_cleanup
 import team_dashboard
@@ -157,6 +158,7 @@ app.include_router(ugos_sso_router)
 app.include_router(meetings_router)
 app.include_router(scribe_internal_router)
 app.include_router(wordpress_router)
+app.include_router(youtube_transcripts_router)
 app.include_router(team_projects.router)
 app.include_router(team_members.router)
 app.include_router(team_media.router)
