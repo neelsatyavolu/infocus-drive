@@ -86,6 +86,7 @@ try await client.patch(…); try await client.put(…); try await client.delete(
 ```
 
 - Paths are relative to the Portal, like `api/...`. The client sends the signed-in session cookie, which is the same session the web view uses, along with a Mobile Safari + `InFocusiOSApp/<version>` user agent.
+- The session cookie is also kept in the Keychain (`Session/SessionKeychain.swift`). On some iPhones the web view's cookie store came back empty at launch, which showed the welcome screen to people who were still signed in. Launch puts the Keychain copy back when the store has none (`PortalCookies.restoreSaved`). Sign out, a 401 and a fresh install clear it.
 - Responses are the Portal's `{ data }` envelope; you get `data` decoded. Dates decode from ISO 8601 (with or without fractional seconds) or from `YYYY-MM-DD`. Keep date keys like `"2026-10-07"` as `String` when they're keys, not instants.
 - Errors throw `PortalError` with words ready to show (`error.localizedDescription`):
   - `.forbidden(message)`: the person (or the sample account) can't see this. Show it as "not available", don't crash.

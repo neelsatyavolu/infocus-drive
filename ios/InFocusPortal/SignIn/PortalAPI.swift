@@ -103,17 +103,34 @@ enum PortalCookies {
     }
 
     /// The signed-in session's value, if there is one that hasn't expired.
+    /// Keeps the Keychain copy up to date with whatever the store holds.
     @MainActor
     static func session(_ portal: URL, now: Date = Date()) async -> String? {
         let name = sessionCookieName
-        return await forPortal(portal)
-            .first { $0.name == name && !$0.value.isEmpty && ($0.expiresDate.map { $0 > now } ?? true) }?
-            .value
+        let cookie = await forPortal(portal)
+            .first { $0.name == name && !$0.value.isEmpty && ($0.expiresDate.map { $0 > now } ?? true) }
+        if let cookie { SessionKeychain.save(cookie) }
+        return cookie?.value
+    }
+
+    /// Launch: when the store has no session but the Keychain has one that is
+    /// still good, puts it back (see `SessionKeychain`).
+    @MainActor
+    static func restoreSaved(portal: URL, now: Date = Date()) async {
+        SessionKeychain.forgetPreviousInstall()
+        guard await session(portal, now: now) == nil else { return }
+        guard let saved = SessionKeychain.load(), saved.name == sessionCookieName,
+              let cookie = saved.cookie(portal: portal, now: now) else {
+            SessionKeychain.clear() // expired or for another Portal
+            return
+        }
+        await WKWebsiteDataStore.default().httpCookieStore.setCookie(cookie)
     }
 
     /// Sign out: every cookie and stored record for the Portal's site.
     @MainActor
     static func clear(portalHost: String) async {
+        SessionKeychain.clear()
         let store = WKWebsiteDataStore.default()
         let types = WKWebsiteDataStore.allWebsiteDataTypes()
         let records = await store.dataRecords(ofTypes: types)

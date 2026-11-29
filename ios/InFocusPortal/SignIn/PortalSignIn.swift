@@ -38,6 +38,7 @@ final class PortalSignIn: NSObject {
             guard let cookie = token.httpCookie(portal: portal) else { throw SignInError("The Portal sent a bad session.") }
             await WKWebsiteDataStore.default().httpCookieStore.setCookie(cookie)
             UserDefaults.standard.set(token.cookie.name, forKey: PortalCookies.cookieNameKey)
+            SessionKeychain.save(cookie) // the store may not write it to disk before iOS closes the app
             return true
         }
     }

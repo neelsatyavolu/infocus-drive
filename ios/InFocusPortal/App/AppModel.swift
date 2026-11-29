@@ -66,6 +66,7 @@ final class AppModel: ObservableObject {
         }
         #endif
         await PortalCookies.adoptLegacy(portal: portal, legacyHosts: config.legacyPortalHosts)
+        await PortalCookies.restoreSaved(portal: portal)
         PushRegistrar.shared.start()
         if await PortalCookies.session(portal) != nil {
             await enterApp()
@@ -143,6 +144,7 @@ final class AppModel: ObservableObject {
     /// A Portal call answered 401: the session expired or was signed out elsewhere.
     func sessionEnded() {
         guard phase == .signedIn else { return }
+        SessionKeychain.clear() // the Portal refused it: don't put it back at the next launch
         resetSignedInState()
         signInError = "Your Portal session ended. Sign in again."
         phase = .welcome
