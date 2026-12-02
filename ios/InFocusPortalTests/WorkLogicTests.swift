@@ -8,7 +8,8 @@ final class WorkLogicTests: XCTestCase {
     private func row(pitching: Bool = true, proof: Bool = true, aRoll: Bool = true, stage: String = "DRAFT",
                      cut: String? = nil, aRollMedia: Bool = false, needsChanges: Bool = false, proofs: Int = 0,
                      doc: String = "", producer: String? = "sage@example.edu", queued: Bool = false,
-                     graded: Bool = false, remaining: Int? = 2, readyAt: Date? = nil) -> GroupRow {
+                     graded: Bool = false, remaining: Int? = 2, readyAt: Date? = nil,
+                     brainstormNeedsChanges: Bool = false) -> GroupRow {
         GroupRow(id: "g", groupTopic: "Club Fair", groupType: "News", assignedProducerUserId: producer == nil ? nil : "u",
                  assignedProducer: producer.map { PackagePerson(userId: "u", name: "Sage", email: $0) },
                  assignedExecutiveProducerUserId: nil, assignedExecutiveProducer: nil, members: [],
@@ -18,7 +19,7 @@ final class WorkLogicTests: XCTestCase {
                  awaitingRevisedInitialCut: false, approvalStage: stage, remainingExecutiveSignoffs: remaining,
                  finalCutMediaItemId: queued ? "f" : nil, queuedForAir: queued, finalCutGraded: graded, brainstormDocUrl: doc,
                  proofs: (0..<proofs).map { ProofView(id: "p\($0)", slot: $0 + 1, fileName: "p.jpg", imageUrl: "/x") },
-                 extensionDays: nil)
+                 extensionDays: nil, brainstormNeedsChanges: brainstormNeedsChanges)
     }
 
     func testTileStatusFollowsThePortal() {
@@ -27,6 +28,9 @@ final class WorkLogicTests: XCTestCase {
         let ready = GroupTileStatus.of(row(proof: false, proofs: 3, doc: "https://docs.google.com/d/x",
                                            readyAt: now.addingTimeInterval(-5 * 3_600)), now: now)
         XCTAssertEqual(ready, GroupTileStatus(label: "Brainstorm Pending Review for 5h", tone: .warning))
+        let revise = GroupTileStatus.of(row(proof: false, proofs: 3, doc: "https://docs.google.com/d/x",
+                                            readyAt: now.addingTimeInterval(-5 * 3_600), brainstormNeedsChanges: true), now: now)
+        XCTAssertEqual(revise, GroupTileStatus(label: "Brainstorm Needs Revisions", tone: .danger))
         XCTAssertEqual(GroupTileStatus.of(row(aRoll: false, aRollMedia: true, needsChanges: true)).tone, .danger)
         XCTAssertEqual(GroupTileStatus.of(row(aRoll: false)).label, "A-roll/B-roll Pending")
         XCTAssertEqual(GroupTileStatus.of(row(stage: "DRAFT")).label, "Initial Cut Pending")
