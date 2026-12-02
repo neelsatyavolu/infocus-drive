@@ -70,6 +70,8 @@ struct GroupRow: Decodable, Sendable, Hashable, Identifiable {
     let brainstormDocUrl: String?
     let proofs: [ProofView]
     let extensionDays: Double?
+    /// Producer brainstorm feedback with no new proof since (the Portal sends it with the row).
+    var brainstormNeedsChanges: Bool? = nil
 
     var topic: String { groupTopic.trimmingCharacters(in: .whitespaces).isEmpty ? "Untitled package" : groupTopic }
     var memberNames: String { members.map(\.displayName).joined(separator: ", ") }

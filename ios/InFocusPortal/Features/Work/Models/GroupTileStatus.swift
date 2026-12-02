@@ -16,6 +16,9 @@ struct GroupTileStatus: Equatable {
 
         if !row.proofOfContact {
             if row.proofs.count >= BrainstormPackage.proofSlots.count, GoogleDocLink.isValid(row.brainstormDocUrl ?? "") {
+                if row.brainstormNeedsChanges == true {
+                    return GroupTileStatus(label: "Brainstorm Needs Revisions", tone: .danger)
+                }
                 return pendingReview(row.reviewReadyAt?.brainstorming, "Brainstorm")
             }
             return GroupTileStatus(label: "Brainstorming", tone: .neutral)
