@@ -356,6 +356,17 @@ func TestMoveServerKeepsTheSignIn(t *testing.T) {
 	}
 }
 
+// A sign-in copied to a new address is forgotten at both addresses, even
+// when the Drive can't be reached to revoke it.
+func TestLogoutForgetsCopiedSignIns(t *testing.T) {
+	h := newHarness(t)
+	h.mustRun(t, "move-server", "http://localhost:4321") // nothing listens there
+	h.mustRun(t, "logout")
+	if len(h.tokens) != 0 {
+		t.Fatalf("tokens left after logout: %v", h.tokens)
+	}
+}
+
 func TestFollowsTheDriveToItsNewAddress(t *testing.T) {
 	h := newHarness(t)
 	h.drive.movedTo = "https://drive.new.test"

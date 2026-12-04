@@ -345,8 +345,9 @@ final class DriveController: ObservableObject {
         do {
             let url = try await runningHelper()
             let volume = try await mountedVolume(for: url)
-            guard wantsConnected else {
-                // Disconnect was clicked while the mount was in progress.
+            guard wantsConnected, account != .signedOut else {
+                // Disconnect was clicked, or the sign-in turned out to be
+                // gone, while the mount was in progress.
                 try? Mounter.unmount(volume, force: true)
                 return
             }

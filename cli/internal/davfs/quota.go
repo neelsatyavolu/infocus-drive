@@ -15,7 +15,9 @@ import (
 
 const (
 	quotaTTL     = time.Minute     // macOS asks for the volume's size every few seconds
-	quotaTimeout = 5 * time.Second // a slow answer must not hold up Finder
+	quotaTimeout = 5 * time.Second // bounds one background refresh
+	// quotaFirstWait: how long a request waits for the very first answer.
+	quotaFirstWait = time.Second
 )
 
 var (
@@ -26,8 +28,9 @@ var (
 type cachedQuota struct {
 	mu    sync.Mutex
 	usage api.Usage
-	at    time.Time
-	ok    bool
+	at    time.Time     // last refresh started
+	ok    bool          // usage holds an answer
+	done  chan struct{} // closed when the last refresh finished
 }
 
 // topDir is the mount's top folder. It also answers the RFC 4331 quota
@@ -57,24 +60,44 @@ func (d *topDir) Patch(patches []webdav.Proppatch) ([]webdav.Propstat, error) {
 	return []webdav.Propstat{pstat}, nil
 }
 
-// capacity is the default share's storage use, asked for at most once per
-// quotaTTL. On an error it keeps the last answer it had.
+// capacity is the default share's storage use. It never waits on the Drive
+// (every root request asks for it), except up to quotaFirstWait for the very
+// first answer: it returns what it has and refreshes in the background, at
+// most once per quotaTTL. On an error it keeps the last answer it had.
 func (f *FS) capacity(ctx context.Context) (api.Usage, bool) {
 	q := &f.quota
 	q.mu.Lock()
-	defer q.mu.Unlock()
-	if !q.at.IsZero() && time.Since(q.at) < quotaTTL {
-		return q.usage, q.ok
+	if q.at.IsZero() || time.Since(q.at) >= quotaTTL {
+		q.at = time.Now() // a failure also waits quotaTTL before asking again
+		q.done = make(chan struct{})
+		go f.refreshCapacity(q.done)
 	}
-	ctx, cancel := context.WithTimeout(ctx, quotaTimeout)
+	done, usage, ok := q.done, q.usage, q.ok
+	q.mu.Unlock()
+	if ok {
+		return usage, true
+	}
+	select {
+	case <-done:
+	case <-time.After(quotaFirstWait):
+	case <-ctx.Done():
+	}
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	return q.usage, q.ok
+}
+
+func (f *FS) refreshCapacity(done chan struct{}) {
+	defer close(done)
+	ctx, cancel := context.WithTimeout(context.Background(), quotaTimeout)
 	defer cancel()
 	u, err := f.client.Usage(ctx)
-	q.at = time.Now() // a failure also waits quotaTTL before asking again
 	if err != nil || u.Total <= 0 {
-		return q.usage, q.ok
+		return
 	}
-	q.usage, q.ok = u, true
-	return u, true
+	f.quota.mu.Lock()
+	f.quota.usage, f.quota.ok = u, true
+	f.quota.mu.Unlock()
 }
 
 // The speed-test layer wraps the top folder (speedtest.go rootDir); pass the
