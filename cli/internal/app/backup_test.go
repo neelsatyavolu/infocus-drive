@@ -184,6 +184,44 @@ func TestBackupExcludesAndUnreadableFoldersAreLeftAlone(t *testing.T) {
 	}
 }
 
+// The Drive moved to a new address: the backup keeps what it knew (no hashing
+// every file, owned files can still be removed), checking the Drive in full once.
+func TestBackupKeepsItsStateWhenTheDriveMoves(t *testing.T) {
+	h := newHarness(t)
+	h.drive.dir("#recycle")
+	root := localTree(t, map[string]string{"a.txt": "a", "Docs/b.txt": "bb"})
+	state := filepath.Join(t.TempDir(), "state.json")
+	now := time.Unix(1_800_000_000, 0)
+	h.backup(t, now, root, state)
+
+	data, err := os.ReadFile(state)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var st transfer.BackupState
+	if err := json.Unmarshal(data, &st); err != nil {
+		t.Fatal(err)
+	}
+	st.Server = "https://drive.old.example.com"
+	if err := st.Save(state); err != nil {
+		t.Fatal(err)
+	}
+
+	os.Remove(filepath.Join(root, "a.txt"))
+	h.drive.fpCalls = 0
+	moved := h.backup(t, now.Add(time.Hour), root, state)
+	if !moved.Verified || moved.Unchanged != 1 || moved.Uploaded != 0 || moved.PendingDelete != 1 || h.drive.fpCalls != 0 {
+		t.Fatalf("after the move %+v, %d fingerprints", moved, h.drive.fpCalls)
+	}
+	h.drive.listCalls = 0
+	if quiet := h.backup(t, now.Add(2*time.Hour), root, state); quiet.Verified || h.drive.listCalls != 0 {
+		t.Fatalf("next run %+v, %d listings", quiet, h.drive.listCalls)
+	}
+	if out := h.backup(t, now.Add(9*24*time.Hour), root, state); strings.Join(out.Deleted, ",") != "Backups/Mac/a.txt" {
+		t.Fatalf("owned file not removed after the move: %+v", out)
+	}
+}
+
 func TestBackupVerifyReuploadsFilesMissingFromTheDrive(t *testing.T) {
 	h := newHarness(t)
 	root := localTree(t, map[string]string{"a.txt": "a"})

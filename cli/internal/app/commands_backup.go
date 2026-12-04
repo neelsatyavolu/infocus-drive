@@ -291,7 +291,7 @@ func cmdBackup(ctx context.Context, r *runner, args []string) error {
 		client.Share = me.Share
 	}
 	started := time.Now()
-	state, err := transfer.LoadBackupState(*stateFile, client.Base.String(), client.Share, localRoot, root)
+	state, moved, err := transfer.LoadBackupState(*stateFile, client.Base.String(), client.Share, localRoot, root)
 	if err != nil {
 		return err
 	}
@@ -303,7 +303,7 @@ func cmdBackup(ctx context.Context, r *runner, args []string) error {
 	}
 	in := backupInput{
 		scan: scan, state: state, root: root, now: r.now(), deleteAfter: *deleteAfter,
-		full: *verify || len(state.Files) == 0,
+		full: *verify || moved || len(state.Files) == 0,
 	}
 	r.phase("checking")
 	if in.full {
