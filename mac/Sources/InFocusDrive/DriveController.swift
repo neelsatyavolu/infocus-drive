@@ -145,7 +145,13 @@ final class DriveController: ObservableObject {
             latency = Int(Date().timeIntervalSince(started) * 1000)
             if message == CLIError.signedOut.errorDescription { message = nil }
         } catch CLIError.signedOut {
-            account = .signedOut
+            // Stop the helper too, or the menu says "Signed out" over a
+            // volume that is still mounted with the old sign-in.
+            if dav.isRunning || connectedVolume != nil {
+                handleSignedOut()
+            } else {
+                account = .signedOut
+            }
             reachable = true
             latency = status.latencyMs
         } catch {

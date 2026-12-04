@@ -280,10 +280,10 @@ func (r *runner) moveServer(from, to *url.URL) (bool, error) {
 		case err != nil:
 			return false, err
 		default:
+			// Copy, don't move: the Mac app (or another tool) may still use the
+			// old address, and deleting its copy signed it out. Both copies are
+			// the same token, so `infocus logout` revokes them together.
 			if err := r.env.Tokens.Set(to.Host, token); err != nil {
-				return false, err
-			}
-			if err := r.env.Tokens.Delete(from.Host); err != nil {
 				return false, err
 			}
 			moved = true
