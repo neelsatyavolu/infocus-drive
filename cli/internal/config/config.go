@@ -19,6 +19,9 @@ type Config struct {
 	Server     string `json:"server"`
 	Share      string `json:"share,omitempty"`
 	AutoUpdate *bool  `json:"auto_update,omitempty"` // nil = on
+	// CopiedTo: other hosts the sign-in was copied to when the Drive moved
+	// (infocus move-server), so logout can forget every copy.
+	CopiedTo []string `json:"copied_to,omitempty"`
 }
 
 // Dir returns the settings directory (INFOCUS_CONFIG_DIR overrides it).

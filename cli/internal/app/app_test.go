@@ -344,7 +344,7 @@ func TestWhoamiAndSharesUnderstandShareObjects(t *testing.T) {
 func TestMoveServerKeepsTheSignIn(t *testing.T) {
 	h := newHarness(t)
 	h.mustRun(t, "move-server", "http://localhost:4321")
-	if h.tokens["localhost:4321"] != testToken || len(h.tokens) != 1 {
+	if h.tokens["localhost:4321"] != testToken || len(h.tokens) != 2 {
 		t.Fatalf("tokens=%v", h.tokens)
 	}
 	cfg, err := config.Load(h.env.ConfigDir)
@@ -356,11 +356,24 @@ func TestMoveServerKeepsTheSignIn(t *testing.T) {
 	}
 }
 
+// A sign-in copied to a new address is forgotten at both addresses, even
+// when the Drive can't be reached to revoke it.
+func TestLogoutForgetsCopiedSignIns(t *testing.T) {
+	h := newHarness(t)
+	h.mustRun(t, "move-server", "http://localhost:4321") // nothing listens there
+	h.mustRun(t, "logout")
+	if len(h.tokens) != 0 {
+		t.Fatalf("tokens left after logout: %v", h.tokens)
+	}
+}
+
 func TestFollowsTheDriveToItsNewAddress(t *testing.T) {
 	h := newHarness(t)
 	h.drive.movedTo = "https://drive.new.test"
 	h.mustRun(t, "whoami")
-	if h.tokens["drive.new.test"] != testToken || len(h.tokens) != 1 {
+	// The old address keeps its copy: the Mac app may still use it, and
+	// deleting it signed the app out.
+	if h.tokens["drive.new.test"] != testToken || len(h.tokens) != 2 {
 		t.Fatalf("tokens=%v", h.tokens)
 	}
 	cfg, _ := config.Load(h.env.ConfigDir)
