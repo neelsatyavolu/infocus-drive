@@ -342,6 +342,26 @@ func TestBackupAFailedUploadKeepsTheOldRecord(t *testing.T) {
 	}
 }
 
+// A file unchanged here but missing from the Drive (found by a full check, as
+// after a move): if its upload fails, the next quick run still retries it.
+func TestBackupAFailedRepairIsRetriedByTheNextQuickRun(t *testing.T) {
+	h := newHarness(t)
+	root := localTree(t, map[string]string{"a.txt": "a", "keep.txt": "k"})
+	state := filepath.Join(t.TempDir(), "state.json")
+	now := time.Unix(1_800_000_000, 0)
+	h.backup(t, now, root, state)
+	delete(h.drive.files, "Backups/Mac/a.txt")
+	h.drive.failUpload = true
+	h.env.Now = func() time.Time { return now.Add(time.Hour) }
+	if code := h.run("--json", "backup", root, "Backups/Mac", "--state", state, "--verify"); code == ExitOK {
+		t.Fatal("upload failure should fail the run")
+	}
+	h.drive.failUpload = false
+	if out := h.backup(t, now.Add(2*time.Hour), root, state); out.Uploaded != 1 || h.data(t, "Backups/Mac/a.txt") != "a" {
+		t.Fatalf("not retried: %+v", out)
+	}
+}
+
 func TestBackupLeavesAFileChangedOnTheDriveRightBeforeDeleting(t *testing.T) {
 	h := newHarness(t)
 	h.drive.dir("#recycle")

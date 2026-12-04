@@ -353,12 +353,14 @@ func cmdBackup(ctx context.Context, r *runner, args []string) error {
 	}
 
 	// Uploaded files are now owned; a failed or unattempted one keeps its old
-	// record, so a later local delete still finds it.
+	// record, so a later local delete still finds it, but no longer matches the
+	// local file, so the next quick run tries it again.
 	for _, job := range plan.jobs {
 		if entry, ok := batch.entries[job.file.Remote]; ok {
 			plan.keep[job.file.Rel] = transfer.BackupFile{Size: job.file.Size, ModTime: job.file.ModTime,
 				RemoteMtimeNS: entry.MtimeNS, Owned: true}
 		} else if prev, known := state.Files[job.file.Rel]; known {
+			prev.ModTime = 0
 			plan.keep[job.file.Rel] = prev
 		}
 	}
