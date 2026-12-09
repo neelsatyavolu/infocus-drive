@@ -2562,9 +2562,6 @@ def _link_target(token: str, sub: str = "") -> tuple[dict[str, Any], Path, str, 
     folder = is_folder_link(payload)
     if (sub or "").strip("/ ") and not folder:
         raise LinkError("unavailable", payload)
-    # Personal folders stay behind sign-in. A link minted earlier must die too.
-    if personal_owner(str(payload.get("share") or "")):
-        raise LinkError("unavailable", payload)
     try:
         with use_share_root(share_path(str(payload["share"]))) as root:
             if folder:
@@ -2638,8 +2635,6 @@ async def api_mint_file_link(request: Request) -> dict[str, Any]:
     if days < MIN_DAYS or days > MAX_DAYS:
         raise HTTPException(status_code=400, detail="days must be 1–30")
     uid, gid = int(user["uid"]), int(user["gid"])
-    if personal_owner(share):
-        raise HTTPException(status_code=403, detail="Personal folders can't be shared with a public link")
     try:
         with use_share_root(share_path(share)) as root:
             target = resolve_rel(rel)
