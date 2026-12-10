@@ -140,17 +140,21 @@ def client(drive_root, monkeypatch):
     return TestClient(main.app)
 
 
-def test_mint_refuses_a_personal_folder(client, monkeypatch):
+def test_mint_and_serve_from_a_personal_folder(client, monkeypatch):
     import main
 
     monkeypatch.setattr(main, "_active_share", lambda request, user: "~tester")
     res = client.post("/api/file-link", json={"path": "notes.txt", "days": 7})
-    assert res.status_code == 403
-    assert "personal" in res.json()["detail"].lower()
+    assert res.status_code == 200, res.text
+    token = res.json()["url"].rsplit("/", 1)[-1]
+    body = client.get(f"/api/s/{token}/file")
+    assert body.status_code == 200
+    assert b"hello share" in body.content
 
 
-def test_old_personal_link_does_not_serve_the_file(client):
+def test_personal_link_is_unavailable_while_the_folder_is_locked(client, monkeypatch):
     import file_links
+    import main
 
     token = file_links.mint(
         share="~tester",
@@ -160,6 +164,11 @@ def test_old_personal_link_does_not_serve_the_file(client):
         gid=os.getgid(),
         name="notes.txt",
     )
+
+    def locked(share):
+        raise main.FSError("Personal folder is locked.", 423)
+
+    monkeypatch.setattr(main, "share_path", locked)
     body = client.get(f"/api/s/{token}/file")
     assert body.status_code == 404
     assert b"hello share" not in body.content

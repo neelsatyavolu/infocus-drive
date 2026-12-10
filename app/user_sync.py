@@ -178,6 +178,14 @@ class UserdClient:
             raise UserdError(error)
         return {"status": "ok", "credential": data["credential"], "uid": data["uid"]}
 
+    def set_role_groups(self, groups: dict[str, list[str]]) -> dict[str, Any]:
+        resp = self._http.post(
+            f"{self.base_url}/role-groups", headers=self._headers(), json={"groups": groups}
+        )
+        if resp.status_code >= 400:
+            raise UserdError(resp.text[:300] or f"userd HTTP {resp.status_code}")
+        return resp.json()
+
     def delete_user(self, username: str) -> dict[str, Any]:
         resp = self._http.request(
             "DELETE",
@@ -415,7 +423,10 @@ def fetch_roster_entries() -> list[dict[str, str]]:
             if not em or "@" not in em or em in seen:
                 continue
             seen.add(em)
-            out.append({"email": em, "name": str(row.get("name") or "").strip()})
+            entry = {"email": em, "name": str(row.get("name") or "").strip()}
+            if "role" in row:  # Portal platform role, "" when none (role_groups.py)
+                entry["role"] = str(row.get("role") or "").strip()
+            out.append(entry)
     return out
 
 
