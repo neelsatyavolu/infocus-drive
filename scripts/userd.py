@@ -249,11 +249,12 @@ def delete_user(username: str) -> dict:
     return {"status": "deleted", "username": username}
 
 
-# Role folders: a fixed NAS group per folder at the share root. Portal roles decide
-# who is in each group (app/role_groups.py); only these groups can be changed here.
+# Role folders: a fixed NAS group per folder at the share root (groupadd allows no
+# spaces). Portal roles decide who is in each group (app/role_groups.py); only these
+# groups can be changed here.
 ROLE_FOLDERS = {
-    "InFocus Executive Producers": "Executive Producers",
-    "InFocus All Producers": "All Producers",
+    "infocus-eps": "Executive Producers",
+    "infocus-producers": "All Producers",
 }
 DRIVE_ROOT = os.environ.get("USERD_DRIVE_ROOT", "/volume2/InFocus Drive")
 GID_INCR_PATH = os.environ.get("USERD_GID_INCR", "/ugreen/.config/groupid.incr")

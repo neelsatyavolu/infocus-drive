@@ -93,20 +93,20 @@ def test_userd_sets_only_role_groups(monkeypatch):
     userd = _load_userd()
     calls: list[list[str]] = []
     monkeypatch.setattr(userd, "linux_users", lambda: {"ep1": 1100, "ap1": 1101})
-    monkeypatch.setattr(userd, "host_group_gids", lambda: {"InFocus Executive Producers": 1003, "InFocus All Producers": 1004})
+    monkeypatch.setattr(userd, "host_group_gids", lambda: {"infocus-eps": 1003, "infocus-producers": 1004})
     monkeypatch.setattr(userd, "host_ok", lambda args, stdin=None: (calls.append(args) or True, ""))
     monkeypatch.setattr(userd, "host_run", lambda args, stdin=None: calls.append(args))
 
     result = userd.set_role_groups({
-        "InFocus Executive Producers": ["ep1", "ghost", "bad name"],
-        "InFocus All Producers": ["ap1", "ep1"],
+        "infocus-eps": ["ep1", "ghost", "bad name"],
+        "infocus-producers": ["ap1", "ep1"],
         "admin": ["ep1"],
     })
 
-    assert set(result["groups"]) == {"InFocus Executive Producers", "InFocus All Producers"}
+    assert set(result["groups"]) == {"infocus-eps", "infocus-producers"}
     gpasswd = [c for c in calls if c[0].endswith("gpasswd")]
-    assert ["/usr/bin/gpasswd", "-M", "ep1", "InFocus Executive Producers"] in gpasswd
-    assert ["/usr/bin/gpasswd", "-M", "ap1,ep1", "InFocus All Producers"] in gpasswd
+    assert ["/usr/bin/gpasswd", "-M", "ep1", "infocus-eps"] in gpasswd
+    assert ["/usr/bin/gpasswd", "-M", "ap1,ep1", "infocus-producers"] in gpasswd
     assert all(c[-1] != "admin" for c in gpasswd)
     assert ["/bin/chmod", "2770", "/volume2/InFocus Drive/Executive Producers"] in calls
 
@@ -117,8 +117,8 @@ def test_userd_creates_missing_group_after_last_gid(monkeypatch):
     monkeypatch.setattr(userd, "host_group_gids", lambda: {"InFocus Members": 1000, "Camp": 1002})
     monkeypatch.setattr(userd, "host_run", lambda args, stdin=None: calls.append(args) or SimpleNamespace(returncode=0, stdout="1002\n"))
     monkeypatch.setattr(userd, "host_ok", lambda args, stdin=None: (calls.append(args) or True, ""))
-    assert userd.ensure_group("InFocus All Producers") == 1003
-    assert ["/usr/sbin/groupadd", "-g", "1003", "InFocus All Producers"] in calls
+    assert userd.ensure_group("infocus-producers") == 1003
+    assert ["/usr/sbin/groupadd", "-g", "1003", "infocus-producers"] in calls
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason="root opens every folder")

@@ -21,8 +21,8 @@ from users import resolve_nas_user
 
 log = logging.getLogger("role_groups")
 
-EP_GROUP = "InFocus Executive Producers"
-ALL_GROUP = "InFocus All Producers"
+EP_GROUP = "infocus-eps"
+ALL_GROUP = "infocus-producers"
 EP_ROLES = frozenset({"EXECUTIVE_PRODUCER", "SUPER_ADMIN", "ADVISER"})
 ALL_ROLES = EP_ROLES | {"ASSOCIATE_PRODUCER"}
 INTERVAL_S = 300
