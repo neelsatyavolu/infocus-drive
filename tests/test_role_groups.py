@@ -80,6 +80,11 @@ def test_sync_sends_nas_usernames(monkeypatch):
         role_groups.ALL_GROUP: ["ap1", "boss", "ep1"],
     }
 
+    monkeypatch.setenv("PACKAGES_SERVICE_USER", "svc")
+    get_settings.cache_clear()
+    role_groups.sync_role_groups()
+    assert sent[role_groups.EP_GROUP] == ["boss", "ep1", "svc"]
+
 
 def test_sync_skips_when_roster_has_no_roles(monkeypatch):
     monkeypatch.setenv("USERD_TOKEN", "t")

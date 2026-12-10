@@ -59,7 +59,12 @@ def sync_role_groups() -> dict[str, Any]:
     if wanted is None:
         return {"ok": False, "detail": "Portal roster unavailable or has no roles"}
     roster = {e["email"] for e in entries}
-    groups = {group: usernames_for(emails, roster) for group, emails in wanted.items()}
+    # The Portal's own Drive account (the super admin's NAS login) opens both folders too.
+    service = (s.packages_service_user or "").strip().lower()
+    groups = {
+        group: sorted(set(usernames_for(emails, roster)) | ({service} if service else set()))
+        for group, emails in wanted.items()
+    }
     with _lock:
         client = UserdClient(s.userd_url, s.userd_token)
         try:
