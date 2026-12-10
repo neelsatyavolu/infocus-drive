@@ -7,6 +7,7 @@ import json
 import mimetypes
 import os
 import re
+import logging
 import secrets
 import time
 from contextlib import asynccontextmanager
@@ -44,6 +45,7 @@ from meetings_service import internal_router as scribe_internal_router, router a
 from wordpress_relay import router as wordpress_router
 from youtube_transcripts import router as youtube_transcripts_router
 import recycle_purge
+import role_groups
 import team_cleanup
 import team_dashboard
 import team_files
@@ -145,12 +147,14 @@ async def lifespan(app):
         personal_folders.start_worker()
         team_cleanup.start_worker()
         recycle_purge.start_worker()
+        role_groups.start_worker()
     try:
         yield
     finally:
         personal_folders.stop_worker()
         team_cleanup.stop_worker()
         recycle_purge.stop_worker()
+        role_groups.stop_worker()
 
 
 app = FastAPI(title="InFocus Drive", docs_url=None, redoc_url=None, lifespan=lifespan)
@@ -597,6 +601,17 @@ def service_sync_users(request: Request) -> dict[str, Any]:
     """Reconcile packages roster → NAS: create missing, delete removed."""
     require_service_token(request)
     return sync_roster()
+
+
+@app.post("/api/service/sync-role-groups")
+def service_sync_role_groups(request: Request) -> dict[str, Any]:
+    """Portal roles → members of the Executive Producers / All Producers folders."""
+    require_service_token(request)
+    try:
+        return role_groups.sync_role_groups()
+    except (role_groups.UserdError, httpx.HTTPError, ValueError) as e:
+        logging.getLogger("role_groups").warning("role group sync failed: %s", e)
+        raise HTTPException(status_code=502, detail="Role folder sync failed") from e
 
 
 @app.post("/api/service/revoke-user")

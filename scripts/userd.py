@@ -3,7 +3,8 @@
 
 Listens on 127.0.0.1 only. Creates Linux + Samba accounts the same way UGOS
 does (useradd / usermod / smbpasswd) via nsenter into PID 1. Create-if-missing;
-never updates, deletes, or touches protected usernames.
+never updates, deletes, or touches protected usernames. Also keeps the fixed
+role groups and their share-root folders in step with Portal roles (ROLE_FOLDERS).
 """
 
 from __future__ import annotations
@@ -248,6 +249,95 @@ def delete_user(username: str) -> dict:
     return {"status": "deleted", "username": username}
 
 
+# Role folders: a fixed NAS group per folder at the share root. Portal roles decide
+# who is in each group (app/role_groups.py); only these groups can be changed here.
+ROLE_FOLDERS = {
+    "InFocus Executive Producers": "Executive Producers",
+    "InFocus All Producers": "All Producers",
+}
+DRIVE_ROOT = os.environ.get("USERD_DRIVE_ROOT", "/volume2/InFocus Drive")
+GID_INCR_PATH = os.environ.get("USERD_GID_INCR", "/ugreen/.config/groupid.incr")
+GID_MIN = 1000
+GID_MAX = 59999
+
+
+def host_group_gids() -> dict[str, int]:
+    proc = host_run(["/usr/bin/getent", "group"])
+    if proc.returncode != 0:
+        raise RuntimeError(proc.stderr.strip() or "getent group failed")
+    out: dict[str, int] = {}
+    for line in proc.stdout.splitlines():
+        parts = line.split(":")
+        if len(parts) >= 3:
+            try:
+                out[parts[0]] = int(parts[2])
+            except ValueError:
+                continue
+    return out
+
+
+def ensure_group(name: str) -> int:
+    """gid of `name`, created the way UGOS numbers groups (groupid.incr holds the last gid)."""
+    gids = host_group_gids()
+    if name in gids:
+        return gids[name]
+    proc = host_run(["/bin/cat", GID_INCR_PATH])
+    try:
+        incr = int((proc.stdout or "").strip()) if proc.returncode == 0 else 0
+    except ValueError:
+        incr = 0
+    taken = {g for g in gids.values() if GID_MIN <= g <= GID_MAX}
+    gid = max([GID_MIN - 1, incr, *taken]) + 1
+    if gid > GID_MAX:
+        raise RuntimeError("no free gid in range")
+    ok, err = host_ok(["/usr/sbin/groupadd", "-g", str(gid), name])
+    if not ok:
+        gids = host_group_gids()
+        if name in gids:
+            return gids[name]
+        raise RuntimeError(err or "groupadd failed")
+    host_run(["/bin/sh", "-c", f"printf '%s\\n' '{int(gid)}' > '{GID_INCR_PATH}'"])
+    return gid
+
+
+def ensure_role_folder(folder: str, group: str) -> None:
+    """Folder at the share root that only `group` can open; new files stay group-editable."""
+    path = f"{DRIVE_ROOT}/{folder}"
+    steps = [
+        ["/bin/mkdir", "-p", path],
+        ["/bin/chown", f"root:{group}", path],
+        ["/bin/chmod", "2770", path],
+    ]
+    for args in steps:
+        ok, err = host_ok(args)
+        if not ok:
+            raise RuntimeError(err or f"{args[0]} failed")
+    # A UGOS ACL would let the whole share in; plain mode bits plus a default
+    # POSIX ACL (group rwx, others nothing) decide access instead.
+    host_run(["/usr/bin/setfattr", "-x", "user.acl.v", path])
+    ok, err = host_ok(["/usr/bin/setfacl", "-m", "g::rwx,o::---", "-d", "-m", "g::rwx,m::rwx,o::---", path])
+    if not ok:
+        raise RuntimeError(err or "setfacl failed")
+
+
+def set_role_groups(groups: dict) -> dict:
+    """Make each role group's members exactly the given NAS users, and keep its folder set up."""
+    existing = linux_users()
+    out: dict[str, dict] = {}
+    for group, folder in ROLE_FOLDERS.items():
+        wanted = groups.get(group)
+        if not isinstance(wanted, list):
+            continue
+        members = sorted({str(u) for u in wanted if valid_username(str(u)) and str(u) in existing})
+        ensure_group(group)
+        ok, err = host_ok(["/usr/bin/gpasswd", "-M", ",".join(members), group])
+        if not ok:
+            raise RuntimeError(err or "gpasswd failed")
+        ensure_role_folder(folder, group)
+        out[group] = {"members": len(members), "folder": folder}
+    return {"status": "ok", "groups": out}
+
+
 def shadow_hash(username: str) -> str | None:
     proc = host_run(["/usr/bin/getent", "shadow", username])
     if proc.returncode != 0:
@@ -399,7 +489,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:  # noqa: N802
         path = urlparse(self.path).path
-        if path not in ("/users", "/users/email", "/auth", "/ugos-sso/ticket"):
+        if path not in ("/users", "/users/email", "/auth", "/ugos-sso/ticket", "/role-groups"):
             self._json(404, {"status": "error", "detail": "not found"})
             return
         if not token_ok(self.headers.get("Authorization") or ""):
@@ -430,6 +520,18 @@ class Handler(BaseHTTPRequestHandler):
             return
         if not isinstance(payload, dict):
             self._json(400, {"status": "error", "detail": "invalid json"})
+            return
+        if path == "/role-groups":
+            groups = payload.get("groups")
+            if not isinstance(groups, dict):
+                self._json(400, {"status": "error", "detail": "groups must be an object"})
+                return
+            try:
+                result = set_role_groups(groups)
+            except RuntimeError as e:
+                self._json(500, {"status": "error", "detail": str(e)})
+                return
+            self._json(200, result)
             return
         username = str(payload.get("username") or "").strip()
         password = str(payload.get("password") or "")
