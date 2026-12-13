@@ -132,7 +132,7 @@ private struct IdeasContent: View {
                         Button {
                             withAnimation { proxy.scrollTo(section.id, anchor: .top) }
                         } label: {
-                            Text(section.category.label).lineLimit(1).frame(maxWidth: .infinity, minHeight: 44)
+                            Text(section.category.label).lineLimit(1).minimumScaleFactor(0.75).frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .buttonStyle(.brandSecondary)
                     }

@@ -12,9 +12,10 @@ struct UpNextCard: View {
             NavigationLink(value: Route.calendar(.day(date: next.date))) {
                 VStack(alignment: .leading, spacing: 0) {
                     Nameplate(eyebrow: next.date == today ? "Today's show" : "Next show",
-                              title: CalendarDates.relative(next.date, today: today) == "Today"
-                                  ? CalendarDates.long(next.date)
-                                  : "\(CalendarDates.relative(next.date, today: today)) · \(CalendarDates.long(next.date))",
+                              // The long date already names the weekday; only "Tomorrow" adds anything.
+                              title: CalendarDates.relative(next.date, today: today) == "Tomorrow"
+                                  ? "Tomorrow · \(CalendarDates.long(next.date))"
+                                  : CalendarDates.long(next.date),
                               subtitle: castLine(next))
                     if let myNext {
                         HStack(spacing: 8) {

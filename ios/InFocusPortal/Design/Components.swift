@@ -117,7 +117,9 @@ struct StatusTag: View {
             Text(text.uppercased())
                 .font(.lexend(11, .medium, relativeTo: .caption2))
                 .tracking(1.2)
-                .lineLimit(1)
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(foreground)
         .padding(.horizontal, 8)
