@@ -14,9 +14,15 @@ struct PackagesScreen: View {
             LoadableView(state, retry: { Task { await load() } }) { gates in
                 VStack(alignment: .leading, spacing: 16) {
                     Nameplate(eyebrow: "Cycle \(gates.cycleNumber)", title: "Your package",
-                              subtitle: gates.hasRow ? "Work through each stage in order." : nil)
-                    if let choices = gates.cycleChoices, choices.count > 1 {
-                        cycleSwitch(choices, current: gates.cycleNumber)
+                              subtitle: gates.hasRow ? "Work through each stage in order." : nil) {
+                        if let choices = gates.cycleChoices, choices.count > 1 {
+                            CycleSwitchMenu(choices: choices, current: gates.cycleNumber, busy: switching) { cycle in
+                                Task { await switchCycle(to: cycle) }
+                            }
+                        }
+                    }
+                    if let switchError {
+                        Label(switchError, systemImage: "exclamationmark.circle").font(.small).foregroundStyle(Brand.danger)
                     }
                     if gates.hasRow {
                         ForEach(StudentStage.allCases.filter { $0 != .information }) { stage in
@@ -45,29 +51,9 @@ struct PackagesScreen: View {
         }
         .refreshable { await load() }
         .brandBackground()
-        .navigationTitle("Packages")
+        .navigationTitle("My package")
         // Again on every visit: a stage page marks its feedback read and may change a status.
         .task { await load() }
-    }
-
-    /// "Cycle 2 | Cycle 3" for a student still owing the previous Final Cut while on the new roster.
-    private func cycleSwitch(_ choices: [Int], current: Int) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Eyebrow("Cycle to work on", color: Brand.muted)
-            Picker("Cycle to work on", selection: Binding(get: { current }, set: { pick in
-                Task { await switchCycle(to: pick) }
-            })) {
-                ForEach(choices, id: \.self) { Text("Cycle \($0)").tag($0) }
-            }
-            .pickerStyle(.segmented)
-            .disabled(switching)
-            Text("Your Cycle \(choices[0]) Final Cut isn't in yet. Pick the cycle your stages show. You can switch back anytime.")
-                .font(.small).foregroundStyle(Brand.muted).fixedSize(horizontal: false, vertical: true)
-            if let switchError {
-                Label(switchError, systemImage: "exclamationmark.circle").font(.small).foregroundStyle(Brand.danger)
-            }
-        }
-        .card()
     }
 
     /// Saves the pick (the web's cycle cookie), then reloads so the stages follow it.

@@ -6,9 +6,9 @@ struct PrimaryButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.lexend(16, .medium))
+            .font(.button)
             .foregroundStyle(Brand.onBrand)
-            .frame(maxWidth: .infinity, minHeight: 48)
+            .frame(maxWidth: .infinity, minHeight: 44)
             .padding(.horizontal, 16)
             .background(configuration.isPressed ? Brand.fillPressed : Brand.fill,
                         in: RoundedRectangle(cornerRadius: Brand.radius))
@@ -24,9 +24,9 @@ struct SecondaryButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.lexend(16, .medium))
+            .font(.button)
             .foregroundStyle(tint)
-            .frame(maxWidth: .infinity, minHeight: 48)
+            .frame(maxWidth: .infinity, minHeight: 44)
             .padding(.horizontal, 16)
             .background(configuration.isPressed ? Brand.raised : Color.clear,
                         in: RoundedRectangle(cornerRadius: Brand.radius))
@@ -53,9 +53,9 @@ struct QuietButtonStyle: ButtonStyle {
 struct QuietDestructiveButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.lexend(16, .medium))
+            .font(.button)
             .foregroundStyle(Brand.danger)
-            .frame(maxWidth: .infinity, minHeight: 48)
+            .frame(maxWidth: .infinity, minHeight: 44)
             .background(configuration.isPressed ? Brand.dangerTint : Color.clear,
                         in: RoundedRectangle(cornerRadius: Brand.radius))
             .overlay(RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(Brand.danger.opacity(0.6)))

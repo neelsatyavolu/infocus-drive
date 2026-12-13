@@ -58,7 +58,8 @@ enum WorkStub {
         cycleNumber: 2, hasRow: true,
         unlocked: ["a-roll": true, "initial-cut": true, "final-cut": false],
         statuses: ["brainstorming": .approved, "a-roll": .approved, "initial-cut": .needsRevisions, "final-cut": .locked],
-        unread: ["brainstorming": 0, "a-roll": 0, "initial-cut": 2, "final-cut": 0]
+        unread: ["brainstorming": 0, "a-roll": 0, "initial-cut": 2, "final-cut": 0],
+        cycleChoices: [1, 2]
     )
 
     static let row = StageRow(id: "row-1", cycleNumber: 2, groupTopic: "Club Fair returns to the Quad", headline: nil, toss: nil,

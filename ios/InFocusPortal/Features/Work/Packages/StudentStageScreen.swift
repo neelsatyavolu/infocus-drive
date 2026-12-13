@@ -46,6 +46,7 @@ struct StudentStageScreen: View {
         .refreshable { await load() }
         .brandBackground()
         .navigationTitle(stage.title)
+        .studentCycleSwitch { await load() }
         .navigationBarTitleDisplayMode(.inline)
         .task { if state.value == nil { await load() } }
         .fullScreenCover(item: $playing) { StagePlayerScreen(media: $0) }
@@ -127,11 +128,8 @@ struct StudentStageScreen: View {
     private func header(_ row: StageRow, status: StageStatus?) -> some View {
         Nameplate(eyebrow: "Cycle \(row.cycleNumber) · \(stage.title)",
                   title: row.groupTopic.isEmpty ? "My package" : row.groupTopic,
-                  subtitle: BrainstormGuide.metaLine(members: row.members, producer: row.assignedProducer)) {
-            if let status {
-                StatusTag(text: StageGuide.label(status, remainingExecutiveSignoffs: row.remainingExecutiveSignoffs), tone: status.tone)
-            }
-        }
+                  subtitle: BrainstormGuide.metaLine(members: row.members, producer: row.assignedProducer),
+                  status: status.map { [StatusTag(text: StageGuide.label($0, remainingExecutiveSignoffs: row.remainingExecutiveSignoffs), tone: $0.tone)] } ?? [])
     }
 
     @ViewBuilder
@@ -209,15 +207,15 @@ struct StudentStageScreen: View {
     @ViewBuilder
     private func versions(_ media: [StageMedia]) -> some View {
         if let latest = media.first {
-            StudentMediaRow(media: latest, result: StageGuide.cutResult(latest), current: true) { play(latest) }
-            reviewButton(latest)
+            StudentMediaRow(media: latest, result: StageGuide.cutResult(latest), current: true,
+                            opensReview: latest.reviewRoute != nil) { open(latest) }
             let older = Array(media.dropFirst())
             if !older.isEmpty {
                 Button(showOlder ? "Hide older versions" : "Show older versions (\(older.count))") { showOlder.toggle() }
                     .font(.lexend(14, .medium)).foregroundStyle(Brand.green).frame(minHeight: 44)
                 if showOlder {
                     ForEach(older) { item in
-                        StudentMediaRow(media: item, result: StageGuide.cutResult(item)) { play(item) }
+                        StudentMediaRow(media: item, result: StageGuide.cutResult(item), opensReview: item.reviewRoute != nil) { open(item) }
                     }
                 }
             }
@@ -227,19 +225,14 @@ struct StudentStageScreen: View {
     @ViewBuilder
     private func finalCut(_ media: [StageMedia]) -> some View {
         ForEach(media) { item in
-            StudentMediaRow(media: item) { play(item) }
-            reviewButton(item)
+            StudentMediaRow(media: item, opensReview: item.reviewRoute != nil) { open(item) }
         }
     }
 
-    @ViewBuilder
-    private func reviewButton(_ media: StageMedia) -> some View {
-        if let route = media.reviewRoute {
-            Button { router.push(.review(route)) } label: {
-                Label("Open review (timecoded notes)", systemImage: "text.bubble")
-            }
-            .buttonStyle(.brandSecondary)
-        }
+    /// A cut opens its review: the producers' timed notes, and on a sent-back Initial Cut the
+    /// revision upload. Without a review it just plays.
+    private func open(_ media: StageMedia) {
+        if let route = media.reviewRoute { router.push(.review(route)) } else { play(media) }
     }
 
     private func play(_ media: StageMedia) {

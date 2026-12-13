@@ -12,6 +12,7 @@ struct FinalCutReviewSection: View {
     let reload: () async -> Void
     let play: (StageMedia) -> Void
 
+    @Environment(Router.self) private var router
     @State private var editingToss = false
     @State private var queueing = false
     @State private var feedbackDraft = ""
@@ -45,7 +46,11 @@ struct FinalCutReviewSection: View {
                     Text("No Final Cut uploaded yet.").font(.small).foregroundStyle(Brand.muted)
                         .frame(maxWidth: .infinity, alignment: .leading).card()
                 } else {
-                    ForEach(media) { item in StageMediaCard(media: item) { play(item) } }
+                    ForEach(media) { item in
+                        StageMediaCard(media: item, opensReview: item.reviewRoute != nil && !SampleMode.isOn) {
+                            if let route = item.reviewRoute, !SampleMode.isOn { router.push(.review(route)) } else { play(item) }
+                        }
+                    }
                 }
                 if !media.isEmpty { queueButton }
             }

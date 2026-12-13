@@ -50,9 +50,8 @@ private struct IdeasContent: View {
 
     private func header(_ payload: IdeasPayload) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Nameplate(eyebrow: "Ideas", title: "Story ideas from around the Bay") {
-                if payload.batch != nil, !payload.isLatest { StatusTag(text: "Past set") }
-            }
+            Nameplate(eyebrow: "Ideas", title: "Story ideas from around the Bay",
+                      status: payload.batch != nil && !payload.isLatest ? [StatusTag(text: "Past set")] : [])
             if let batch = payload.batch {
                 (Text(IdeasFormat.runDate(batch.runDate, .long)).foregroundColor(Brand.foreground).fontWeight(.medium)
                  + Text(" · \(batch.summary)").foregroundColor(Brand.secondary))
@@ -133,7 +132,7 @@ private struct IdeasContent: View {
                         Button {
                             withAnimation { proxy.scrollTo(section.id, anchor: .top) }
                         } label: {
-                            Text(section.category.label).lineLimit(1).frame(maxWidth: .infinity, minHeight: 44)
+                            Text(section.category.label).lineLimit(1).minimumScaleFactor(0.75).frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .buttonStyle(.brandSecondary)
                     }

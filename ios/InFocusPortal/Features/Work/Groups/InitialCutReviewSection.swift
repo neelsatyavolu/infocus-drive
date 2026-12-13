@@ -74,22 +74,9 @@ struct InitialCutReviewSection: View {
             needsRevisions: row?.initialCutNeedsRevisions ?? group.initialCutNeedsRevisions,
             awaitingRevisedInitialCut: row?.awaitingRevisedInitialCut ?? group.awaitingRevisedInitialCut,
             remainingExecutiveSignoffs: row?.remainingExecutiveSignoffs ?? group.remainingExecutiveSignoffs)
-        return VStack(alignment: .leading, spacing: 8) {
-            SectionHeader(title: "Approval path")
-            ForEach(steps) { step in
-                HStack(spacing: 10) {
-                    Image(systemName: step.state == .done ? "checkmark.circle.fill" : step.state == .current ? "circle.inset.filled" : "circle")
-                        .foregroundStyle(step.state == .upcoming ? Brand.muted : Brand.green)
-                        .accessibilityHidden(true)
-                    Text("\(step.number). \(step.label)").font(.bodyText).foregroundStyle(Brand.foreground)
-                    Spacer()
-                    if let label = step.stateLabel { StatusTag(text: label, tone: step.tone) }
-                }
-                .frame(minHeight: 32)
-                .accessibilityElement(children: .combine)
-            }
+        return Panel(title: "Approval path") {
+            StepList(steps: steps.map(\.listStep))
         }
-        .card(padding: 12)
     }
 
     private var stagePicker: some View {
@@ -129,25 +116,33 @@ struct InitialCutReviewSection: View {
                 Text(emptyTitle).font(.small).foregroundStyle(Brand.muted)
                     .frame(maxWidth: .infinity, alignment: .leading).card()
             } else {
+                if media.contains(where: { $0.reviewRoute != nil }) {
+                    Text("Tap a version to watch it, leave timed notes and decide.")
+                        .font(.small).foregroundStyle(Brand.muted)
+                }
                 ForEach(media) { item in
                     VStack(alignment: .leading, spacing: 6) {
-                        StageMediaCard(media: item) { play(item) }
+                        StageMediaCard(media: item, opensReview: item.reviewRoute != nil && !SampleMode.isOn) { open(item) }
                         HStack {
                             if let stage = item.approvedInStage { StatusTag(text: "Approved in Stage \(stage)", tone: .success) }
                             if item.approvalStatus == "NEEDS_CHANGES" { StatusTag(text: "Needs revisions", tone: .danger) }
                             Spacer()
-                            if let route = item.reviewRoute {
-                                Button("Open review · v\(item.versionNumber)") { router.push(.review(route)) }
+                            if item.reviewRoute != nil && item.playbackUrl != nil {
+                                Button("Play only") { play(item) }
                                     .font(.lexend(14, .medium))
                                     .foregroundStyle(Brand.green)
                                     .frame(minHeight: 44)
-                                    .hiddenInSampleApp()
                             }
                         }
                     }
                 }
             }
         }
+    }
+
+    /// The review has the notes, markers and these same decisions; play directly when there is none.
+    private func open(_ item: StageMedia) {
+        if let route = item.reviewRoute, !SampleMode.isOn { router.push(.review(route)) } else { play(item) }
     }
 
     private var emptyTitle: String {

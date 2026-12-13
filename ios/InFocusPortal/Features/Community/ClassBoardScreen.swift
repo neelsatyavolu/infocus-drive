@@ -81,9 +81,10 @@ private struct ClassBoardHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Nameplate(eyebrow: "Class Board · \(board.lanes.count) \(board.lanes.count == 1 ? "package" : "packages")",
+            Nameplate(eyebrow: "Class Board",
                       title: "Cycle \(board.cycleNumber)",
-                      subtitle: board.cycleFocus.isEmpty ? nil : board.cycleFocus) {
+                      subtitle: ([board.cycleFocus, "\(board.lanes.count) \(board.lanes.count == 1 ? "package" : "packages")"]
+                          .filter { !$0.isEmpty }.joined(separator: " · "))) {
                 VStack(alignment: .trailing, spacing: 4) {
                     Text(ClassBoardFormat.today(Date())).font(.small).foregroundStyle(Brand.secondary)
                     if stale {

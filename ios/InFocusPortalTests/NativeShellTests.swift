@@ -7,7 +7,7 @@ final class RoleTests: XCTestCase {
         XCTAssertFalse(user.isProducer)
         XCTAssertTrue(user.doesStudentWork)
         XCTAssertTrue(user.seesStudentGrades)
-        XCTAssertEqual(AppTab.work.title(for: user), "Packages")
+        XCTAssertEqual(AppTab.work.title(for: user), "My package")
         XCTAssertEqual(user.displayName, "Abby")
     }
 
