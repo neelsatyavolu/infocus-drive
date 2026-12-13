@@ -20,7 +20,7 @@ struct ClipReviewScreen: View {
                     ZStack {
                         Color.black
                         if let player {
-                            VideoPlayer(player: player)
+                            VideoPlayer(player: player).quietsSeasonDecor()
                         } else {
                             Text("This video isn't ready yet.").font(.bodyText).foregroundStyle(Brand.onBrand)
                         }

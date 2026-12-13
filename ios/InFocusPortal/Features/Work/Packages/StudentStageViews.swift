@@ -135,7 +135,7 @@ struct ClipScreen: View {
                     ZStack {
                         Color.black
                         if let player {
-                            VideoPlayer(player: player)
+                            VideoPlayer(player: player).quietsSeasonDecor()
                         } else {
                             Text("This clip isn't ready to play yet.").font(.small).foregroundStyle(Brand.onBrand)
                         }

@@ -152,7 +152,7 @@ private struct EditedShowPlayer: View {
         VStack(alignment: .leading, spacing: 8) {
             ZStack {
                 Color.black
-                if let player { VideoPlayer(player: player) } else { ProgressView().tint(Brand.onBrand) }
+                if let player { VideoPlayer(player: player).quietsSeasonDecor() } else { ProgressView().tint(Brand.onBrand) }
             }
             .aspectRatio(16 / 9, contentMode: .fit)
             .clipShape(RoundedRectangle(cornerRadius: Brand.radius))
