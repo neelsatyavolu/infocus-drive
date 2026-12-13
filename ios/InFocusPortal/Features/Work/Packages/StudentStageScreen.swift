@@ -46,6 +46,7 @@ struct StudentStageScreen: View {
         .refreshable { await load() }
         .brandBackground()
         .navigationTitle(stage.title)
+        .studentCycleSwitch { await load() }
         .navigationBarTitleDisplayMode(.inline)
         .task { if state.value == nil { await load() } }
         .fullScreenCover(item: $playing) { StagePlayerScreen(media: $0) }

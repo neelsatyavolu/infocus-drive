@@ -41,6 +41,7 @@ struct BrainstormScreen: View {
         .refreshable { docDrafts = [:]; await load() }
         .brandBackground()
         .navigationTitle("Brainstorming")
+        .studentCycleSwitch { await load() }
         .navigationBarTitleDisplayMode(.inline)
         .task { if state.value == nil { await load() } }
         .photosPicker(isPresented: Binding(get: { pickingSlot != nil }, set: { if !$0 && pickedPhoto == nil { pickingSlot = nil } }),

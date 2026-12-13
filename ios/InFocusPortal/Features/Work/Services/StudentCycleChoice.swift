@@ -1,9 +1,9 @@
 import Foundation
 import WebKit
 
-/// The cycle a held student works on (the web sidebar's cycle switch, `components/shell/cycle-card.tsx`).
-/// A student whose previous cycle's Final Cut isn't in stays on that cycle; when they're also on a
-/// group in the active cycle, `GET api/package-cycle/stage` lists both as `cycleChoices`. The pick is
+/// The cycle My package shows (the web's cycle switch, `components/shell/cycle-card.tsx`).
+/// `GET api/package-cycle/stage` lists as `cycleChoices` every cycle this semester the student was
+/// on, plus any whose Final Cut is still owed (`CycleSwitchMenu` shows them). The pick is
 /// the `infocus_student_cycle` cookie (`STUDENT_CYCLE_COOKIE`), which the Portal honors only while
 /// both cycles are valid. It goes in the web views' cookie store, which `PortalClient` sends from,
 /// so native screens and Portal pages follow it alike.
