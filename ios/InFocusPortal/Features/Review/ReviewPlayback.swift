@@ -8,6 +8,8 @@ import SwiftUI
 final class ReviewPlayback {
     private(set) var player: AVPlayer?
     private(set) var currentTime: Double = 0
+    /// The video's length once known (0 until then), for the note markers under the player.
+    private(set) var duration: Double = 0
     private(set) var state: Loadable<URL> = .idle
     private var observer: Any?
     private var loadedVersion: String?
@@ -27,7 +29,11 @@ final class ReviewPlayback {
             try? AVAudioSession.sharedInstance().setCategory(.playback)
             let player = AVPlayer(url: token.playbackUrl)
             observer = player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.25, preferredTimescale: 600), queue: .main) { [weak self] time in
-                MainActor.assumeIsolated { self?.currentTime = time.seconds.isFinite ? time.seconds : 0 }
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    self.currentTime = time.seconds.isFinite ? time.seconds : 0
+                    if let length = self.player?.currentItem?.duration.seconds, length.isFinite, length > 0 { self.duration = length }
+                }
             }
             self.player = player
             state = .loaded(token.playbackUrl)
@@ -53,6 +59,7 @@ final class ReviewPlayback {
         player = nil
         loadedVersion = nil
         currentTime = 0
+        duration = 0
         state = .idle
     }
 }

@@ -1,8 +1,8 @@
 import AVKit
 import SwiftUI
 
-/// "Where it stands": the next-step sentence, the Initial Cut approval path,
-/// then the stage's upload rule (or the Final Cut once-only warning).
+/// "Where it stands" (the web's `WhereItStands`): the next-step sentence, the Initial Cut approval
+/// path, then the stage's upload rule (or the Final Cut once-only warning), on the accent plate.
 struct WhereItStandsCard: View {
     let nextStep: String
     var approvalSteps: [StageGuide.ApprovalStep]?
@@ -10,54 +10,28 @@ struct WhereItStandsCard: View {
     var warning: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(title: "Where it stands")
-            Text(nextStep).font(.bodyText).foregroundStyle(Brand.foreground).fixedSize(horizontal: false, vertical: true)
-            if let approvalSteps {
-                Eyebrow("Approval path", color: Brand.muted)
-                ForEach(approvalSteps) { step in ApprovalStepRow(step: step) }
-            }
-            if let rule {
-                Text(rule).font(.small).foregroundStyle(Brand.muted).fixedSize(horizontal: false, vertical: true)
-            }
-            if let warning {
-                Label(warning, systemImage: "exclamationmark.triangle")
-                    .font(.small)
-                    .foregroundStyle(Brand.warning)
-                    .padding(10)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Brand.warningTint, in: RoundedRectangle(cornerRadius: Brand.radius))
-            }
-        }
-        .card()
-    }
-}
-
-private struct ApprovalStepRow: View {
-    let step: StageGuide.ApprovalStep
-
-    var body: some View {
-        HStack(spacing: 10) {
-            ZStack {
-                RoundedRectangle(cornerRadius: Brand.tagRadius)
-                    .fill(step.state == .done ? Brand.greenTint : Brand.raised)
-                if step.state == .done {
-                    Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(Brand.green)
-                } else {
-                    Text("\(step.number)").font(.mono(13, .medium)).foregroundStyle(step.state == .current ? Brand.foreground : Brand.muted)
+        Panel(title: "Where it stands", accent: true) {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(nextStep).font(.bodyText).foregroundStyle(Brand.foreground).fixedSize(horizontal: false, vertical: true)
+                if let approvalSteps {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Eyebrow("Approval path", color: Brand.muted, size: 11)
+                        StepList(steps: approvalSteps.map(\.listStep))
+                    }
+                }
+                if let rule {
+                    Text(rule).font(.small).foregroundStyle(Brand.muted).fixedSize(horizontal: false, vertical: true)
+                }
+                if let warning {
+                    Label(warning, systemImage: "exclamationmark.triangle")
+                        .font(.small)
+                        .foregroundStyle(Brand.warning)
+                        .padding(10)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Brand.warningTint, in: RoundedRectangle(cornerRadius: Brand.radius))
                 }
             }
-            .frame(width: 28, height: 28)
-            .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Stage \(step.number)").font(.small).foregroundStyle(Brand.muted)
-                Text(step.label).font(.lexend(15, step.state == .current ? .semibold : .regular))
-                    .foregroundStyle(step.state == .upcoming ? Brand.muted : Brand.foreground)
-            }
-            Spacer(minLength: 0)
-            if let label = step.stateLabel { StatusTag(text: label, tone: step.tone) }
         }
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -68,6 +42,8 @@ struct StudentMediaRow: View {
     var current = false
     /// Set while picking clips to download: the tap ticks instead of opening.
     var ticked: Bool?
+    /// The tap opens the cut's review (notes and decisions) rather than only playing it.
+    var opensReview = false
     let onOpen: () -> Void
 
     var body: some View {
@@ -88,8 +64,8 @@ struct StudentMediaRow: View {
                 if let ticked {
                     ClipTick(ticked: ticked, enabled: media.isReady)
                 } else {
-                    Image(systemName: media.playbackUrl == nil ? "film" : "play.circle.fill")
-                        .font(.system(size: 26))
+                    Image(systemName: opensReview ? "text.bubble" : media.playbackUrl == nil ? "film" : "play.circle.fill")
+                        .font(.system(size: opensReview ? 20 : 26))
                         .foregroundStyle(media.playbackUrl == nil ? Brand.muted : Brand.green)
                         .accessibilityHidden(true)
                 }
@@ -121,18 +97,24 @@ private struct FlowTags: View {
     let current: Bool
 
     var body: some View {
-        HStack(spacing: 6) {
-            if current { StatusTag(text: "Current", tone: .success) }
-            if let result { StatusTag(text: result.label, tone: result.tone) }
-            if !media.isReady {
-                StatusTag(text: StageGuide.mediaStatusLabel(media.status), tone: media.status == "FAILED" ? .danger : .neutral)
-            }
-            if media.commentCount > 0 {
-                Label("\(media.commentCount)", systemImage: "text.bubble")
-                    .font(.mono(12))
-                    .foregroundStyle(Brand.muted)
-                    .accessibilityLabel("\(media.commentCount) comments")
-            }
+        // One row when the tags fit, otherwise stacked, so no tag is cut short.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 6) { tags }
+            VStack(alignment: .leading, spacing: 4) { tags }
+        }
+    }
+
+    @ViewBuilder private var tags: some View {
+        if current { StatusTag(text: "Current", tone: .success).fixedSize() }
+        if let result { StatusTag(text: result.label, tone: result.tone).fixedSize() }
+        if !media.isReady {
+            StatusTag(text: StageGuide.mediaStatusLabel(media.status), tone: media.status == "FAILED" ? .danger : .neutral).fixedSize()
+        }
+        if media.commentCount > 0 {
+            Label("\(media.commentCount)", systemImage: "text.bubble")
+                .font(.mono(12))
+                .foregroundStyle(Brand.muted)
+                .accessibilityLabel("\(media.commentCount) comments")
         }
     }
 }

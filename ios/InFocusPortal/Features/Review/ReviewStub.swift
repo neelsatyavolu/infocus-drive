@@ -31,6 +31,7 @@ extension ReviewAPI {
         editComment: { _, _ in SampleMode.notSaved() },
         deleteComment: { _ in SampleMode.notSaved() },
         setApproval: { _, _, _, _ in SampleMode.notSaved() },
+        packageApproval: { _, _ in SampleMode.notSaved() },
         rename: { _, _ in SampleMode.notSaved() },
         deleteMedia: { _ in SampleMode.notSaved() },
         restoreMedia: { _ in SampleMode.notSaved() },
@@ -99,6 +100,12 @@ enum ReviewStub {
     static func review(_ mediaId: String) throws -> ReviewDetail {
         guard let item = items.first(where: { $0.id == mediaId }) else { throw PortalError.notFound }
         let versionId = item.currentVersionId ?? ""
+        #if DEBUG
+        // Screenshots of an Initial Cut's review: `-InFocusReviewPackage producer|student`.
+        if let mode = UserDefaults.standard.string(forKey: "InFocusReviewPackage") {
+            return initialCutPreview(item, versionId: versionId, producer: mode == "producer")
+        }
+        #endif
         return ReviewDetail(mediaId: item.id, projectId: "p1", projectName: "Sample package: Club Fair",
                             folderName: folders.first { $0.id == item.folderId }?.name, title: item.title, workspaceRole: .editor,
                             canUpdateApprovalStatus: false, currentUserId: "u-me", packageReview: nil,
@@ -107,6 +114,26 @@ enum ReviewStub {
                             comments: comments.filter { $0.mediaVersionId == versionId },
                             allowComment: true, isInitialCut: false, canViewShareLinks: false)
     }
+
+    #if DEBUG
+    /// The sample item as an Initial Cut: a producer's turn at Stage 1, or sent back to the student.
+    private static func initialCutPreview(_ item: ReviewMedia, versionId: String, producer: Bool) -> ReviewDetail {
+        let versions = item.versions.map { version in
+            ReviewVersion(id: version.id, versionNumber: version.versionNumber, sourceType: version.sourceType, status: version.status,
+                          approvalStatus: producer ? .inReview : .needsChanges, durationSeconds: version.durationSeconds,
+                          createdAt: version.createdAt, createdBy: version.createdBy, commentCount: version.commentCount)
+        }
+        let review = ReviewDetail.PackageReview(rowId: "r-sample", stage: producer ? "ASSOCIATE_REVIEW" : "DRAFT",
+                                                canSubmitReview: producer, canApprove: producer, canUnapprove: false,
+                                                canApproveAnyway: false, awaitingRevisedInitialCut: false,
+                                                remainingExecutiveSignoffs: nil)
+        return ReviewDetail(mediaId: item.id, projectId: "p1", projectName: "Package Cycle", folderName: nil, title: "Initial Cut Version 1",
+                            workspaceRole: .editor, canUpdateApprovalStatus: false, currentUserId: "u-me", packageReview: review,
+                            assignedPeople: [], currentVersionId: versionId, versions: versions,
+                            comments: comments.filter { $0.mediaVersionId == versionId }, allowComment: true, isInitialCut: true,
+                            canViewShareLinks: false)
+    }
+    #endif
 
     static func shell(mediaId: String?) -> ReviewProjectShell {
         let asset = mediaId.flatMap { id in items.first { $0.id == id } }

@@ -1,10 +1,13 @@
 import SwiftUI
 
-/// Reviewing one video or image: play it, switch versions, see the package review, set its
-/// approval status, read every comment, and comment at a moment (video) or a spot (image).
-/// Tapping a comment seeks to it.
+/// Reviewing one video or image, built for a phone: the player stays at the top with a strip of
+/// note markers under it, the notes scroll beneath, and the note box stays at the bottom. Typing
+/// pauses the video and holds the moment. On an Initial Cut the bottom bar also carries the
+/// package decisions (Needs revisions, Approve, Approve anyway, Unapprove) for whoever's turn it
+/// is, and a student whose cut was sent back uploads the revision from here.
 struct ReviewScreen: View {
     @Environment(Router.self) private var router
+    @Environment(SessionStore.self) private var session
     @Environment(\.portalClient) private var client
     @State private var model: ReviewModel
     @State private var playback = ReviewPlayback()
@@ -15,6 +18,12 @@ struct ReviewScreen: View {
     @State private var editText = ""
     @State private var deleting: ReviewComment?
     @State private var airing = false
+    @State private var showResolved = false
+    /// Typing a note: the moment is held at `heldTime` and the decisions step aside.
+    @State private var typing = false
+    @State private var heldTime: Double = 0
+    @State private var decision: ReviewDecisionPrompt?
+    @State private var deciding = false
 
     init(projectId: String, mediaId: String, versionId: String?) {
         _model = State(initialValue: ReviewModel(projectId: projectId, mediaId: mediaId, versionId: versionId))
@@ -27,35 +36,49 @@ struct ReviewScreen: View {
             content(detail)
         }
         .brandBackground()
-        .navigationTitle(model.title ?? "Review")
+        .navigationTitle(model.detail?.isInitialCut == true ? "Initial Cut" : model.title ?? "Review")
+        .toolbar(.hidden, for: .tabBar)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar }
         .task { if model.state.value == nil { await model.load(api) } }
         .task(id: model.version?.id) { await loadVersion() }
         .onDisappear { playback.pause() }
         .modifier(ReviewDialogs(model: model, api: api, editing: $editing, editText: $editText, deleting: $deleting, airing: $airing))
+        .modifier(ReviewDecisionDialogs(prompt: $decision, openNotes: openNoteCount, decide: decide, versionId: model.version?.id))
     }
 
     private func content(_ detail: ReviewDetail) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                media(detail)
-                header(detail)
-                if let packageReview = detail.packageReview {
-                    ReviewPackageCard(review: packageReview, latest: detail.latestVersion) {
-                        playback.pause()
-                        router.push(.work(.group(rowId: packageReview.rowId, stage: GroupStage.initialCut.rawValue)))
-                    }
-                    .padding(.horizontal, Brand.gutter)
+        VStack(spacing: 0) {
+            media(detail)
+            if model.version?.isImage == false {
+                ReviewNoteMarkers(markers: markers, duration: playback.duration, currentTime: playback.currentTime) { time, noteId in
+                    playback.seek(to: time)
+                    if let noteId { selectedId = noteId }
                 }
-                composer(detail)
-                    .padding(.horizontal, Brand.gutter)
-                comments
-                    .padding(.horizontal, Brand.gutter)
             }
-            .padding(.bottom, 24)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        header(detail)
+                        comments
+                            .padding(.horizontal, Brand.gutter)
+                        if let packageReview = detail.packageReview {
+                            ReviewPackageCard(review: packageReview, latest: detail.latestVersion)
+                                .padding(.horizontal, Brand.gutter)
+                        }
+                    }
+                    .padding(.top, 16)
+                    .padding(.bottom, 24)
+                }
+                .scrollDismissesKeyboard(.interactively)
+                .refreshable { await model.load(api) }
+                .onChange(of: selectedId) { _, id in
+                    guard let id else { return }
+                    withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(id, anchor: .center) }
+                }
+            }
         }
-        .refreshable { await model.load(api) }
+        .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar(detail) }
     }
 
     @ViewBuilder private func media(_ detail: ReviewDetail) -> some View {
@@ -70,14 +93,19 @@ struct ReviewScreen: View {
     }
 
     private func header(_ detail: ReviewDetail) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Eyebrow(detail.folderName.map { "\(detail.projectName) / \($0)" } ?? detail.projectName)
-            Text(model.title ?? detail.title).headline(.h2)
+        VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
+                Eyebrow(eyebrow(detail))
+                if let version = model.version, detail.packageReview == nil { approval(version, detail: detail) }
+            }
+            Text(model.title ?? detail.title).headline(.h2)
+            HStack(spacing: 12) {
                 if detail.versions.count > 1 {
                     Menu {
                         ForEach(detail.versions) { version in
-                            Button("Version \(version.versionNumber)") { model.select(version) }
+                            Button(version.id == detail.latestVersion?.id ? "Version \(version.versionNumber) (latest)" : "Version \(version.versionNumber)") {
+                                model.select(version)
+                            }
                         }
                     } label: {
                         Label("Version \(model.version?.versionNumber ?? 1)", systemImage: "chevron.up.chevron.down")
@@ -87,14 +115,13 @@ struct ReviewScreen: View {
                 } else if let version = model.version {
                     Text("Version \(version.versionNumber)").font(.lexend(14, .medium)).foregroundStyle(Brand.secondary)
                 }
-                Spacer()
-                if let version = model.version { approval(version, detail: detail) }
-            }
-            if let version = model.version, let latest = detail.latestVersion, latest.id != version.id {
-                Button("Go to the latest, version \(latest.versionNumber)") { model.select(latest) }
-                    .font(.lexend(14, .medium))
-                    .foregroundStyle(Brand.green)
-                    .frame(minHeight: 44)
+                if let version = model.version, let latest = detail.latestVersion, latest.id != version.id {
+                    Button("Go to latest") { model.select(latest) }
+                        .font(.lexend(14, .medium))
+                        .foregroundStyle(Brand.green)
+                        .frame(minHeight: 44)
+                }
+                Spacer(minLength: 0)
             }
             if !detail.assignees.isEmpty {
                 Label(detail.assignees.joined(separator: ", "), systemImage: "person.2")
@@ -105,11 +132,18 @@ struct ReviewScreen: View {
         .padding(.horizontal, Brand.gutter)
     }
 
-    /// Package reviews are decided on Groups; other media get the status menu when the Portal allows it.
+    private func eyebrow(_ detail: ReviewDetail) -> String {
+        if detail.isInitialCut, let stage = detail.packageReview.flatMap({ ReviewDecisionLogic.stageEyebrow($0.stage) }) {
+            return stage
+        }
+        return detail.folderName.map { "\(detail.projectName) / \($0)" } ?? detail.projectName
+    }
+
+    /// Package reviews are decided in the bar below; other media get the status menu when the Portal allows it.
     @ViewBuilder
     private func approval(_ version: ReviewVersion, detail: ReviewDetail) -> some View {
         let tag = StatusTag(text: ReviewLogic.label(version.approvalStatus),
-                            tone: version.approvalStatus == .needsChanges ? .warning : version.approvalStatus == .inReview ? .neutral : .success)
+                            tone: version.approvalStatus == .needsChanges ? .danger : version.approvalStatus == .inReview ? .warning : .success)
         if detail.packageReview == nil && detail.canUpdateApprovalStatus {
             Menu {
                 ForEach(ReviewLogic.transitions(from: version.approvalStatus), id: \.self) { status in
@@ -127,21 +161,106 @@ struct ReviewScreen: View {
         }
     }
 
+    // MARK: Bottom bar
+
+    @ViewBuilder private func bottomBar(_ detail: ReviewDetail) -> some View {
+        let actions = ReviewDecisionLogic.actions(detail.packageReview, viewingLatest: model.version?.id == detail.latestVersion?.id)
+        let revise = ReviewDecisionLogic.studentMayRevise(isInitialCut: detail.isInitialCut, viewing: model.version,
+                                                          latest: detail.latestVersion,
+                                                          doesStudentWork: session.user?.doesStudentWork ?? false,
+                                                          hasDecision: detail.packageReview?.hasDecision ?? false)
+        VStack(alignment: .leading, spacing: 10) {
+            if !typing, let status = barStatus(detail, actions: actions, revise: revise) {
+                Text(status).font(.small).foregroundStyle(Brand.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            if !typing && !actions.isEmpty {
+                ReviewDecisionButtons(actions: actions, busy: deciding,
+                                      onNeedsRevisions: { pauseThen(.needsRevisions) },
+                                      onApprove: { pauseThen(.approve) },
+                                      onApproveAnyway: { pauseThen(.approveAnyway) },
+                                      onUnapprove: { pauseThen(.unapprove) })
+            }
+            if !typing && revise {
+                RevisionUploadButton {
+                    await model.load(api)
+                    if let latest = model.detail?.latestVersion { model.select(latest) }
+                }
+            }
+            composer(detail)
+        }
+        .padding(.horizontal, Brand.gutter)
+        .padding(.top, 12)
+        .padding(.bottom, 8)
+        .background(Brand.background.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { Rectangle().fill(Brand.line).frame(height: 1) }
+    }
+
+    private func barStatus(_ detail: ReviewDetail, actions: ReviewDecisionLogic.Actions, revise: Bool) -> String? {
+        let open = openNoteCount
+        let notes = open == 0 ? nil : open == 1 ? "1 open note" : "\(open) open notes"
+        if revise { return ["Revisions requested", notes.map { "address the \($0)" }].compactMap { $0 }.joined(separator: ": ") + "." }
+        if model.version?.id != detail.latestVersion?.id, detail.packageReview?.hasDecision == true {
+            return "You're looking at an older version. Decisions are made on the latest."
+        }
+        if actions.needsRevisions || actions.approve {
+            return ["Your review", notes].compactMap { $0 }.joined(separator: " · ")
+        }
+        return nil
+    }
+
     @ViewBuilder private func composer(_ detail: ReviewDetail) -> some View {
         if let version = model.version {
             if detail.allowComment {
-                ReviewComposer(isImage: version.isImage, currentTime: playback.currentTime, draftPin: $draftPin, busy: model.busy) { body, atTime in
-                    let posted = await model.post(body, time: !version.isImage && atTime ? playback.currentTime : nil,
-                                                  pin: version.isImage ? draftPin : nil, api: api)
-                    if posted { draftPin = nil }
-                    return posted
-                }
+                ReviewNoteBar(isImage: version.isImage, time: typing ? heldTime : playback.currentTime,
+                              draftPin: $draftPin, busy: model.busy,
+                              focusChanged: { focused in
+                                  if focused {
+                                      playback.pause()
+                                      heldTime = playback.currentTime
+                                  }
+                                  withAnimation(.easeOut(duration: 0.2)) { typing = focused }
+                              },
+                              post: { body, atTime in
+                                  let posted = await model.post(body, time: !version.isImage && atTime ? heldTime : nil,
+                                                                pin: version.isImage ? draftPin : nil, api: api)
+                                  if posted { draftPin = nil }
+                                  return posted
+                              })
             } else {
-                Label("Commenting is closed on this review.", systemImage: "lock")
+                Label("Notes are closed on this review.", systemImage: "lock")
                     .font(.small)
                     .foregroundStyle(Brand.muted)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .card(padding: 12)
+                    .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
+            }
+        }
+    }
+
+    private func pauseThen(_ prompt: ReviewDecisionPrompt) {
+        playback.pause()
+        decision = prompt
+    }
+
+    private func decide(_ action: PackageApprovalAction) async throws {
+        deciding = true
+        defer { deciding = false }
+        do {
+            try await api.packageApproval(model.mediaId, action)
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            await model.load(api)
+        } catch {
+            UINotificationFeedbackGenerator().notificationOccurred(.error)
+            throw error
+        }
+    }
+
+    // MARK: Notes
+
+    private var openNoteCount: Int { model.threads.filter { !$0.root.isResolved }.count }
+
+    private var markers: [ReviewNoteMarkers.Marker] {
+        model.threads.compactMap { thread in
+            ReviewLogic.seekTime(thread.root, isImage: false).map {
+                ReviewNoteMarkers.Marker(id: thread.id, time: $0, resolved: thread.root.isResolved)
             }
         }
     }
@@ -149,15 +268,31 @@ struct ReviewScreen: View {
     @ViewBuilder private var comments: some View {
         let permissions = model.permissions
         let isImage = model.version?.isImage ?? false
+        let all = model.threads
+        let resolved = all.count - openNoteCount
+        let shown = showResolved ? all : all.filter { !$0.root.isResolved }
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(title: model.threads.isEmpty ? "Comments" : "Comments · \(model.threads.count)")
-            if model.threads.isEmpty {
-                EmptyStateView(title: "No comments yet",
-                               message: permissions.canComment ? "Be the first to leave a note on this version." : "Nobody left a note on this version.")
+            HStack(spacing: 8) {
+                Eyebrow(all.isEmpty ? "Notes" : "Notes · \(openNoteCount) open", color: Brand.muted, size: 11)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+                if resolved > 0 {
+                    Button(showResolved ? "Hide resolved" : "Show resolved (\(resolved))") { showResolved.toggle() }
+                        .font(.lexend(14, .medium))
+                        .foregroundStyle(Brand.green)
+                        .frame(minHeight: 44)
+                }
             }
-            ForEach(Array(model.threads.enumerated()), id: \.element.id) { index, thread in
+            if all.isEmpty {
+                EmptyStateView(title: "No notes yet",
+                               message: permissions.canComment ? "Pause where something needs work and leave a note below." : "Nobody left a note on this version.")
+            } else if shown.isEmpty {
+                Text("Every note on this version is resolved.").font(.small).foregroundStyle(Brand.muted)
+            }
+            ForEach(shown) { thread in
                 ReviewThreadView(
-                    thread: thread, number: pinNumber(thread, index: index), selected: selectedId == thread.id,
+                    thread: thread, number: pinNumber(thread, index: all.firstIndex { $0.id == thread.id } ?? 0),
+                    selected: selectedId == thread.id,
                     showsTime: !isImage,
                     canReply: permissions.canComment,
                     canResolve: permissions.canResolve(own: model.isOwn(thread.root)),
@@ -172,6 +307,7 @@ struct ReviewScreen: View {
                     },
                     onDelete: { deleting = $0 }
                 )
+                .id(thread.id)
             }
         }
     }
@@ -181,6 +317,12 @@ struct ReviewScreen: View {
         ToolbarItem(placement: .primaryAction) {
             if !SampleMode.isOn {
                 Menu {
+                    if let row = model.detail?.packageReview?.rowId, session.user?.isProducer == true {
+                        Button {
+                            playback.pause()
+                            router.push(.work(.group(rowId: row, stage: GroupStage.initialCut.rawValue)))
+                        } label: { Label("Open in Groups", systemImage: "person.3") }
+                    }
                     Button {
                         playback.pause()
                         router.openPortal(ReviewLogic.reviewPath(projectId: model.projectId, mediaId: model.mediaId,

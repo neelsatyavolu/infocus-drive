@@ -10,9 +10,13 @@ enum SystemAppearance {
 
         let tab = UITabBarAppearance()
         tab.configureWithDefaultBackground()
+        // Like the Portal's phone tab bar: muted items, the selected one in green.
+        let muted = UIColor.dynamic(dark: UIColor(hex: 0xA3ABA6), light: UIColor(hex: 0x535A55))
         for item in [tab.stackedLayoutAppearance, tab.inlineLayoutAppearance, tab.compactInlineLayoutAppearance] {
-            item.normal.titleTextAttributes = [.font: lexend(10, .medium)]
-            item.selected.titleTextAttributes = [.font: lexend(10, .medium)]
+            item.normal.iconColor = muted
+            item.normal.titleTextAttributes = [.font: lexend(11, .medium), .foregroundColor: muted]
+            item.selected.iconColor = Brand.uiGreen
+            item.selected.titleTextAttributes = [.font: lexend(11, .medium), .foregroundColor: Brand.uiGreen]
         }
         UITabBar.appearance().standardAppearance = tab
         UITabBar.appearance().scrollEdgeAppearance = tab

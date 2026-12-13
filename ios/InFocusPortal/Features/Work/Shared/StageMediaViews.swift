@@ -6,6 +6,8 @@ struct StageMediaCard: View {
     let media: StageMedia
     /// Set while picking clips to download: the tap ticks instead of playing.
     var ticked: Bool?
+    /// The tap opens the cut's review (notes and decisions) rather than only playing it.
+    var opensReview = false
     var onPlay: () -> Void
 
     var body: some View {
@@ -36,16 +38,16 @@ struct StageMediaCard: View {
                 if let ticked {
                     ClipTick(ticked: ticked, enabled: media.isReady)
                 } else {
-                    Image(systemName: "play.circle.fill")
-                        .font(.system(size: 26))
-                        .foregroundStyle(media.playbackUrl == nil ? Brand.muted : Brand.green)
+                    Image(systemName: opensReview ? "text.bubble" : "play.circle.fill")
+                        .font(.system(size: opensReview ? 20 : 26))
+                        .foregroundStyle(opensReview || media.playbackUrl != nil ? Brand.green : Brand.muted)
                         .accessibilityHidden(true)
                 }
             }
             .card(padding: 12)
         }
         .buttonStyle(.plain)
-        .disabled(ticked == nil ? media.playbackUrl == nil : !media.isReady)
+        .disabled(ticked == nil ? (media.playbackUrl == nil && !opensReview) : !media.isReady)
         .opacity(ticked != nil && !media.isReady ? 0.5 : 1)
         .accessibilityLabel(ClipTick.accessibilityLabel(media, ticked: ticked))
         .accessibilityAddTraits(ticked == true ? .isSelected : [])

@@ -105,9 +105,8 @@ struct BrainstormScreen: View {
         let status = BrainstormGuide.status(package)
         Nameplate(eyebrow: "Cycle \(package.cycleNumber) · Brainstorming",
                   title: package.groupTopic.isEmpty ? "Untitled package" : package.groupTopic,
-                  subtitle: BrainstormGuide.metaLine(members: package.members, producer: package.assignedProducer)) {
-            StatusTag(text: status.label, tone: status.tone)
-        }
+                  subtitle: BrainstormGuide.metaLine(members: package.members, producer: package.assignedProducer),
+                  status: [StatusTag(text: status.label, tone: status.tone)])
         VStack(alignment: .leading, spacing: 12) {
             WhereItStandsCard(nextStep: BrainstormGuide.nextStep(package))
             if package.proofOfContact && package.cycleNumber == currentCycle {

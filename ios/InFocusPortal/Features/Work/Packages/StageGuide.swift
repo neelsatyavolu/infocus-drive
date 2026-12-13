@@ -240,3 +240,11 @@ enum ClipComment {
         return (id, String(rest))
     }
 }
+
+extension StageGuide.ApprovalStep {
+    /// This step drawn by the shared `StepList`.
+    var listStep: StepList.Step {
+        StepList.Step(number: number, title: label, current: state == .current, done: state == .done,
+                      tag: state == .done ? nil : stateLabel, tone: tone)
+    }
+}

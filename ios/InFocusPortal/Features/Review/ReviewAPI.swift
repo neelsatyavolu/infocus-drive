@@ -71,6 +71,8 @@ struct ReviewAPI: Sendable {
     var editComment: @Sendable (_ commentId: String, _ body: String) async throws -> Void
     var deleteComment: @Sendable (_ commentId: String) async throws -> Void
     var setApproval: @Sendable (_ mediaId: String, _ versionId: String, _ status: ReviewApproval, _ airedAt: Date?) async throws -> Void
+    /// An Initial Cut decision (`POST api/media/<id>/package-approval`, the web review's decisions).
+    var packageApproval: @Sendable (_ mediaId: String, _ action: PackageApprovalAction) async throws -> Void
     var rename: @Sendable (_ mediaId: String, _ title: String) async throws -> Void
     var deleteMedia: @Sendable (_ mediaId: String) async throws -> Void
     var restoreMedia: @Sendable (_ mediaId: String) async throws -> Void
@@ -121,6 +123,9 @@ extension ReviewAPI {
                 let _: PortalJSON.Empty = try await client.patch("api/media/\(mediaId)/approval-status",
                                                                   body: ApprovalBody(mediaVersionId: versionId, status: status,
                                                                                      airedAt: status == .aired ? airedAt : nil))
+            },
+            packageApproval: { mediaId, action in
+                let _: PortalJSON.Empty = try await client.post("api/media/\(mediaId)/package-approval", body: action)
             },
             rename: { mediaId, title in
                 let _: PortalJSON.Empty = try await client.patch("api/media/\(mediaId)", body: ["title": title])

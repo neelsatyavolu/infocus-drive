@@ -1,6 +1,6 @@
 import Foundation
 
-/// The tab bar: Home · Packages (students) or Groups (producers) · Calendar · Messages · More.
+/// The tab bar: Home · My package (students) or Groups (producers) · Calendar · Messages · More.
 enum AppTab: String, CaseIterable, Identifiable, Hashable {
     case home, work, calendar, messages, more
 
@@ -14,7 +14,7 @@ enum AppTab: String, CaseIterable, Identifiable, Hashable {
     func title(for user: PortalUser?) -> String {
         switch self {
         case .home: "Home"
-        case .work: user?.isProducer == true ? "Groups" : "Packages"
+        case .work: user?.isProducer == true ? "Groups" : "My package"
         case .calendar: "Calendar"
         case .messages: "Messages"
         case .more: "More"

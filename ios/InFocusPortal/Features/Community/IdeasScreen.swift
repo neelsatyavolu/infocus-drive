@@ -50,9 +50,8 @@ private struct IdeasContent: View {
 
     private func header(_ payload: IdeasPayload) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Nameplate(eyebrow: "Ideas", title: "Story ideas from around the Bay") {
-                if payload.batch != nil, !payload.isLatest { StatusTag(text: "Past set") }
-            }
+            Nameplate(eyebrow: "Ideas", title: "Story ideas from around the Bay",
+                      status: payload.batch != nil && !payload.isLatest ? [StatusTag(text: "Past set")] : [])
             if let batch = payload.batch {
                 (Text(IdeasFormat.runDate(batch.runDate, .long)).foregroundColor(Brand.foreground).fontWeight(.medium)
                  + Text(" · \(batch.summary)").foregroundColor(Brand.secondary))

@@ -45,7 +45,7 @@ struct PackagesScreen: View {
         }
         .refreshable { await load() }
         .brandBackground()
-        .navigationTitle("Packages")
+        .navigationTitle("My package")
         // Again on every visit: a stage page marks its feedback read and may change a status.
         .task { await load() }
     }
