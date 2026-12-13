@@ -73,7 +73,7 @@ struct ReviewVideoView: View {
             Color.black
             switch playback.state {
             case .loaded:
-                if let player = playback.player { VideoPlayer(player: player) }
+                if let player = playback.player { VideoPlayer(player: player).quietsSeasonDecor() }
             case .idle, .loading:
                 ProgressView().tint(Brand.onBrand)
             case .failed(let message):

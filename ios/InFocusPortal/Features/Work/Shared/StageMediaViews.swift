@@ -100,7 +100,7 @@ struct StagePlayerScreen: View {
             ZStack {
                 Color.black.ignoresSafeArea()
                 if let player {
-                    VideoPlayer(player: player).ignoresSafeArea(edges: .bottom)
+                    VideoPlayer(player: player).quietsSeasonDecor().ignoresSafeArea(edges: .bottom)
                 } else {
                     Text("This video isn't ready yet.").font(.bodyText).foregroundStyle(Brand.onBrand)
                 }
