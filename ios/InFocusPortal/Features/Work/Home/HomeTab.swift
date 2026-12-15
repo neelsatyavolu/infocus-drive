@@ -12,6 +12,9 @@ struct HomeTab: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 greeting
+                if Wrapped.showsCard(for: session.user) {
+                    WrappedHomeCard { router.openWrapped() }
+                }
                 LoadableView(state, retry: { Task { await load() } }) { home in
                     content(home)
                 }

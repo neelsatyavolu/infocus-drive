@@ -19,6 +19,17 @@ final class Router {
     var onRefused: (() -> Void)?
     /// The meeting call shown full screen over the tabs (`MeetingCallScreen`).
     var activeCall: MeetingCall?
+    /// InFocus Wrapped shown full screen over the tabs (`WrappedScreen`).
+    var showingWrapped = false
+
+    /// Open Wrapped full screen. The sample app has none (it's a Portal web page).
+    func openWrapped() {
+        guard !sampleOnly else {
+            onRefused?()
+            return
+        }
+        showingWrapped = true
+    }
 
     /// Join a meeting: the call covers the whole app. The sample app has no calls
     /// (the call is a Portal web page).
@@ -49,6 +60,7 @@ final class Router {
 
     func push(_ route: Route, on tab: AppTab? = nil) {
         if case .meetings(.call(let id)) = route { return joinMeeting(id) }
+        if case .portal(let page) = route, let portal, Wrapped.isWrappedURL(page.url, portal: portal) { return openWrapped() }
         guard allows(route) else {
             onRefused?()
             return
@@ -70,6 +82,7 @@ final class Router {
         guard let portal else { return }
         let match = DeepLink.resolve(url, portal: portal)
         if case .meetings(.call(let id))? = match.route { return joinMeeting(id) } // `/meet/<id>`: straight into the call
+        if Wrapped.isWrappedURL(url, portal: portal) { return openWrapped() } // `/wrapped` (the launch push): full screen
         let tab = match.tab ?? selectedTab
         guard allows(tab), match.route.map(allows) ?? true else { // a web page in the sample app: Home
             selectedTab = .home
@@ -83,6 +96,7 @@ final class Router {
 
     func reset() {
         activeCall = nil
+        showingWrapped = false
         paths = [:]
         selectedTab = .home
         sampleOnly = false
