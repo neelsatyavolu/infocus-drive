@@ -33,6 +33,9 @@ struct MainTabView: View {
         .fullScreenCover(item: Binding(get: { router.activeCall }, set: { router.activeCall = $0 })) { call in
             MeetingCallScreen(meetingId: call.id) { router.activeCall = nil }
         }
+        .fullScreenCover(isPresented: Binding(get: { router.showingWrapped }, set: { router.showingWrapped = $0 })) {
+            WrappedScreen { router.showingWrapped = false }
+        }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     }
 
