@@ -6,8 +6,9 @@ import SwiftUI
 enum Wrapped {
     /// 12:00 PM Pacific, Dec 15, 2026: the Portal's `WRAPPED_RELEASE_AT`.
     static let releaseAt = Date(timeIntervalSince1970: 1_797_364_800)
-    /// Feb 1, 2027, 12:00 AM Pacific: the Portal's `WRAPPED_CLOSES_AT`.
-    static let closesAt = Date(timeIntervalSince1970: 1_801_468_800)
+    /// Two weeks later, 12:00 PM Pacific on Dec 29: the Portal's `WRAPPED_CLOSES_AT`. The Home card
+    /// stays up the whole time, watched or not, so it's always one tap to watch again.
+    static let closesAt = Date(timeIntervalSince1970: 1_798_574_400)
 
     /// `/wrapped` on the Portal host.
     static func isWrappedURL(_ url: URL, portal: URL) -> Bool {
@@ -115,7 +116,7 @@ struct WrappedHomeCard: View {
                         Text("Your InFocus Wrapped is here")
                             .font(.lexend(20, .semibold))
                             .foregroundStyle(Color(hex: 0xECEFEA))
-                        Text("Your packages, shows, notes and holiday leaderboards.")
+                        Text("Rewatch it anytime until Dec 29.")
                             .font(.lexend(14))
                             .foregroundStyle(Color(hex: 0xDCE2DE))
                     }
