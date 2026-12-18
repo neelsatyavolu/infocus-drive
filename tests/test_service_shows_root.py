@@ -251,3 +251,35 @@ def test_shows_root_can_be_disabled(client, monkeypatch):
     get_settings.cache_clear()
     res = client.get("/api/service/list", params={"path": "Shows"}, headers=BEARER)
     assert res.status_code == 403
+
+
+# --- recycle ----------------------------------------------------------------
+
+
+def test_recycle_moves_show_recording_to_recycle_bin(client, drive):
+    (drive / "#recycle").mkdir()
+    res = client.post("/api/service/recycle", params={"path": "Shows/rec.mov"}, headers=BEARER)
+    assert res.status_code == 200
+    assert not (drive / "Shows" / "rec.mov").exists()
+    assert (drive / "#recycle" / "Shows" / "rec.mov").read_bytes() == b"recording"
+
+
+def test_recycle_moves_package_folder_to_recycle_bin(client, drive):
+    (drive / "#recycle").mkdir()
+    res = client.post("/api/service/recycle", params={"path": "Package Storage/Shows/2026-10-21"}, headers=BEARER)
+    assert res.status_code == 200
+    assert (drive / "#recycle" / "Package Storage" / "Shows" / "2026-10-21").is_dir()
+
+
+@pytest.mark.parametrize("path", ["Shows", "Package Storage", "", "Other/secret.txt", "Shows/../Other/secret.txt"])
+def test_recycle_refuses_roots_and_other_folders(client, drive, path):
+    res = client.post("/api/service/recycle", params={"path": path}, headers=BEARER)
+    assert res.status_code in (400, 403)
+    assert (drive / "Other" / "secret.txt").exists()
+    assert (drive / "Shows" / "rec.mov").exists()
+
+
+def test_recycle_needs_the_service_token(client, drive):
+    res = client.post("/api/service/recycle", params={"path": "Shows/rec.mov"})
+    assert res.status_code in (401, 403)
+    assert (drive / "Shows" / "rec.mov").exists()

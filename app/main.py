@@ -108,6 +108,7 @@ from graphics_publish import (
 )
 from service_auth import (
     assert_readable_service_path,
+    assert_recyclable_service_path,
     assert_under_packages_root,
     mint_file_token,
     require_service_token,
@@ -1144,6 +1145,22 @@ def service_delete_file(request: Request, path: str = Query(...)) -> dict[str, b
     ident = service_identity()
     try:
         delete(rel, ident.uid, ident.gid, permanent=True)
+        return {"ok": True}
+    except FSError as e:
+        raise _fs_http(e) from e
+
+
+@app.post("/api/service/recycle")
+def service_recycle(request: Request, path: str = Query(...)) -> dict[str, bool]:
+    """Move a file or folder to the Recycle bin (#recycle, emptied after 30 days).
+
+    The Portal's semester reset uses it for a finished semester's uploads and Shows/ recordings.
+    """
+    require_service_token(request)
+    rel = assert_recyclable_service_path(path)
+    ident = service_identity()
+    try:
+        delete(rel, ident.uid, ident.gid, permanent=False)
         return {"ok": True}
     except FSError as e:
         raise _fs_http(e) from e
