@@ -116,6 +116,23 @@ def assert_under_packages_root(rel: str) -> str:
     raise HTTPException(status_code=403, detail=f"Path must be under {shown}")
 
 
+def assert_recyclable_service_path(rel: str) -> str:
+    """Recycle check: a file or folder under a package root or the Shows root, never a root itself.
+
+    The Portal's semester reset moves a finished semester's uploads and show recordings to the
+    Recycle bin; nothing else may write under Shows/.
+    """
+    joined = _normalize_service_path(rel)
+    shows = _shows_root()
+    roots = (*_allowed_package_roots(), *((shows,) if shows else ()))
+    if any(joined == root for root in roots) or not joined:
+        raise HTTPException(status_code=403, detail="Cannot recycle a root folder")
+    if any(_under(joined, root) for root in roots):
+        return joined
+    shown = " or ".join(f"{root}/" for root in roots)
+    raise HTTPException(status_code=403, detail=f"Path must be under {shown}")
+
+
 def assert_readable_service_path(rel: str) -> str:
     """Read check: the package roots plus the read-only Shows and Graphic Files roots."""
     joined = _normalize_service_path(rel)

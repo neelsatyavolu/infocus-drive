@@ -7,6 +7,7 @@ import json
 import mimetypes
 import os
 import re
+import logging
 import secrets
 import time
 from contextlib import asynccontextmanager
@@ -44,6 +45,7 @@ from meetings_service import internal_router as scribe_internal_router, router a
 from wordpress_relay import router as wordpress_router
 from youtube_transcripts import router as youtube_transcripts_router
 import recycle_purge
+import role_groups
 import team_cleanup
 import team_dashboard
 import team_files
@@ -106,6 +108,7 @@ from graphics_publish import (
 )
 from service_auth import (
     assert_readable_service_path,
+    assert_recyclable_service_path,
     assert_under_packages_root,
     mint_file_token,
     require_service_token,
@@ -145,12 +148,14 @@ async def lifespan(app):
         personal_folders.start_worker()
         team_cleanup.start_worker()
         recycle_purge.start_worker()
+        role_groups.start_worker()
     try:
         yield
     finally:
         personal_folders.stop_worker()
         team_cleanup.stop_worker()
         recycle_purge.stop_worker()
+        role_groups.stop_worker()
 
 
 app = FastAPI(title="InFocus Drive", docs_url=None, redoc_url=None, lifespan=lifespan)
@@ -597,6 +602,17 @@ def service_sync_users(request: Request) -> dict[str, Any]:
     """Reconcile packages roster → NAS: create missing, delete removed."""
     require_service_token(request)
     return sync_roster()
+
+
+@app.post("/api/service/sync-role-groups")
+def service_sync_role_groups(request: Request) -> dict[str, Any]:
+    """Portal roles → members of the Executive Producers / All Producers folders."""
+    require_service_token(request)
+    try:
+        return role_groups.sync_role_groups()
+    except (role_groups.UserdError, httpx.HTTPError, ValueError) as e:
+        logging.getLogger("role_groups").warning("role group sync failed: %s", e)
+        raise HTTPException(status_code=502, detail="Role folder sync failed") from e
 
 
 @app.post("/api/service/revoke-user")
@@ -1129,6 +1145,22 @@ def service_delete_file(request: Request, path: str = Query(...)) -> dict[str, b
     ident = service_identity()
     try:
         delete(rel, ident.uid, ident.gid, permanent=True)
+        return {"ok": True}
+    except FSError as e:
+        raise _fs_http(e) from e
+
+
+@app.post("/api/service/recycle")
+def service_recycle(request: Request, path: str = Query(...)) -> dict[str, bool]:
+    """Move a file or folder to the Recycle bin (#recycle, emptied after 30 days).
+
+    The Portal's semester reset uses it for a finished semester's uploads and Shows/ recordings.
+    """
+    require_service_token(request)
+    rel = assert_recyclable_service_path(path)
+    ident = service_identity()
+    try:
+        delete(rel, ident.uid, ident.gid, permanent=False)
         return {"ok": True}
     except FSError as e:
         raise _fs_http(e) from e
@@ -2562,9 +2594,6 @@ def _link_target(token: str, sub: str = "") -> tuple[dict[str, Any], Path, str, 
     folder = is_folder_link(payload)
     if (sub or "").strip("/ ") and not folder:
         raise LinkError("unavailable", payload)
-    # Personal folders stay behind sign-in. A link minted earlier must die too.
-    if personal_owner(str(payload.get("share") or "")):
-        raise LinkError("unavailable", payload)
     try:
         with use_share_root(share_path(str(payload["share"]))) as root:
             if folder:
@@ -2638,8 +2667,6 @@ async def api_mint_file_link(request: Request) -> dict[str, Any]:
     if days < MIN_DAYS or days > MAX_DAYS:
         raise HTTPException(status_code=400, detail="days must be 1–30")
     uid, gid = int(user["uid"]), int(user["gid"])
-    if personal_owner(share):
-        raise HTTPException(status_code=403, detail="Personal folders can't be shared with a public link")
     try:
         with use_share_root(share_path(share)) as root:
             target = resolve_rel(rel)

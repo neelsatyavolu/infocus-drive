@@ -413,6 +413,18 @@ def _is_hidden_entry(name: str) -> bool:
     return False
 
 
+def _can_open_dir(path: str) -> bool:
+    """Whether the current (effective) NAS identity may open this folder."""
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
+    except PermissionError:
+        return False
+    except OSError:
+        return True  # not a permissions question; keep the old listing behavior
+    os.close(fd)
+    return True
+
+
 def list_dir(rel: str, uid: int, gid: int) -> dict[str, Any]:
     root = drive_root()
     path = resolve_rel(rel)
@@ -428,6 +440,8 @@ def list_dir(rel: str, uid: int, gid: int) -> dict[str, Any]:
                         st = entry.stat(follow_symlinks=False)
                     except OSError:
                         continue
+                    if stat.S_ISDIR(st.st_mode) and not _can_open_dir(entry.path):
+                        continue  # like SMB "hide unreadable" (role folders, private folders)
                     items.append(_entry_from_stat(entry.name, _rel_to_root(entry.path, root), st))
         except FileNotFoundError as e:
             raise FSError("Not found", 404) from e
