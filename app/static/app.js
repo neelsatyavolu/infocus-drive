@@ -2,9 +2,9 @@
  * InFocus Drive — file browser front end.
  * Talks to the FastAPI backend in api.js and renders the InFocus design system UI.
  */
-import { bindEmailSignIn } from "./email-sign-in.js?v=20261129-xfer2";
-import * as api from "./api.js?v=20261129-xfer2";
-import { ApiError } from "./api.js?v=20261129-xfer2";
+import { bindEmailSignIn } from "./email-sign-in.js?v=20261220-zipparts2";
+import * as api from "./api.js?v=20261220-zipparts2";
+import { ApiError } from "./api.js?v=20261220-zipparts2";
 import {
   describeKind,
   displayName,
@@ -23,8 +23,8 @@ import {
   isUnderRecycle,
   pathParts,
   previewKind,
-} from "./format.js?v=20261129-xfer2";
-import { $, el, icon, show } from "./dom.js?v=20261129-xfer2";
+} from "./format.js?v=20261220-zipparts2";
+import { $, el, icon, show } from "./dom.js?v=20261220-zipparts2";
 import {
   setQuickScope,
   listFavorites,
@@ -33,7 +33,7 @@ import {
   listRecents,
   pushRecent,
   removePath,
-} from "./quick.js?v=20261129-xfer2";
+} from "./quick.js?v=20261220-zipparts2";
 
 const THEME_KEY = "ifd-theme";
 const VIEW_KEY = "ifd-view";
@@ -2454,15 +2454,86 @@ function downloadItems(items) {
     zipName = `InFocus-Drive-${items.length}-items.zip`;
     size = files.reduce((sum, item) => sum + (Number(item.size) || 0), 0);
   }
-  queueDownload({
-    name: zipName,
-    filename: zipName,
-    url: api.downloadZipUrl(paths),
+  // Folder sizes that have loaded so far; the server has the final word.
+  const knownSize = items.reduce(
+    (sum, item) => sum + (!item.is_dir || item._sizeLoaded ? Number(item.size) || 0 : 0),
+    0,
+  );
+  // Open the picker now so Chromium still counts this as a user gesture. A
+  // selection over one zip's cap downloads as several parts, so ask for a folder.
+  const dirPromise = knownSize > api.ZIP_PART_MAX_BYTES ? api.saveDirectoryPicker() : null;
+  if (dirPromise) {
+    // Chrome refuses Downloads itself ("contains system files"), only folders in it.
+    toast("This downloads as several zips. Choose or make a folder inside Downloads for them.", "ok", {
+      duration: 15000,
+    });
+  }
+  void queueZipDownload({
+    paths,
+    zipName,
     size,
-    kind: describeKind({ name: zipName, is_dir: false }),
     detailLabel: items.length === 1 ? (isAppBundle(items[0]) ? "Mac app" : "Folder zip") : `${items.length} items`,
-    // Start the save picker now so Chromium still counts this as a user gesture.
-    saveHandlePromise: api.saveFilePicker(zipName),
+    dirPromise,
+    filePromise: dirPromise ? null : api.saveFilePicker(zipName),
+  });
+}
+
+/**
+ * Queue a zip of `paths`, split into part zips when the server says it is over
+ * one zip's cap. Parts go to the picked folder; without one, part 1 goes to the
+ * picked file and the rest to the browser's downloads.
+ */
+async function queueZipDownload({ paths, zipName, size, detailLabel, dirPromise, filePromise }) {
+  let dir = null;
+  if (dirPromise) {
+    try {
+      dir = await dirPromise;
+    } catch {
+      return; // folder picker cancelled
+    }
+  }
+  const slow = setTimeout(() => toast("Preparing download…"), 1000);
+  let parts;
+  try {
+    parts = await api.zipParts(paths);
+  } catch (error) {
+    toast(error?.message || "Download failed", "warn");
+    if (error instanceof ApiError && error.isAuth) showLogin();
+    return;
+  } finally {
+    clearTimeout(slow);
+  }
+  const kind = describeKind({ name: zipName, is_dir: false });
+  const inDir = (name) => (dir ? dir.getFileHandle(name, { create: true }) : null);
+  if (parts.length <= 1) {
+    queueDownload({
+      name: zipName,
+      filename: zipName,
+      url: api.downloadZipUrl(paths),
+      size,
+      kind,
+      detailLabel,
+      saveHandlePromise: dir ? inDir(zipName) : filePromise,
+    });
+    return;
+  }
+  const base = zipName.replace(/\.zip$/i, "");
+  parts.forEach((part, i) => {
+    const number = i + 1;
+    const count = parts.length;
+    const name = `${base}-part-${number}-of-${count}.zip`;
+    let saveHandlePromise = Promise.resolve(null); // browser download
+    if (dir) saveHandlePromise = inDir(name);
+    else if (i === 0 && filePromise) saveHandlePromise = filePromise;
+    queueDownload({
+      name,
+      filename: name,
+      url: api.downloadZipUrl(paths, { ...part, number, count }),
+      size: part.size,
+      kind,
+      detailLabel: `Part ${number} of ${count}`,
+      saveHandlePromise,
+    });
   });
 }
 
@@ -2474,7 +2545,7 @@ function openPreview(item) {
     downloadItems([item]);
     return;
   }
-  import("./viewer.js?v=20261129-xfer2").then(({ openPreview: openViewer }) => {
+  import("./viewer.js?v=20261220-zipparts2").then(({ openPreview: openViewer }) => {
     openViewer(item, {
       siblings: visibleItems().filter((entry) => previewKind(entry)),
       downloadUrl: api.downloadUrl,

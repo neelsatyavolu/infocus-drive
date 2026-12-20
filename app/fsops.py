@@ -1463,7 +1463,20 @@ def collect_zip_entries(
     folder name (``Folder/sub/file.ext``). Holds ``as_user`` only for the walk
     and access checks — callers must stream the zip outside this lock.
     """
-    entries: list[tuple[str, Path]] = []
+    sized = collect_zip_entries_sized(rels, uid, gid, max_files=max_files, max_total=max_total)
+    return [(arc, path) for arc, path, _size in sized]
+
+
+def collect_zip_entries_sized(
+    rels: list[str],
+    uid: int,
+    gid: int,
+    *,
+    max_files: int,
+    max_total: int,
+) -> list[tuple[str, Path, int]]:
+    """``collect_zip_entries`` with each member's size: ``(arc, path, size)``."""
+    entries: list[tuple[str, Path, int]] = []
     total = 0
     used_names: set[str] = set()
 
@@ -1495,7 +1508,7 @@ def collect_zip_entries(
                         raise FSError(f"Too many files (max {max_files})", 400)
                     arc = _unique_arcname(path.name, used_names)
                     used_names.add(arc)
-                    entries.append((arc, path))
+                    entries.append((arc, path, size))
                     continue
 
                 if not path.is_dir():
@@ -1521,7 +1534,7 @@ def collect_zip_entries(
                     if arc in used_names:
                         arc = _unique_arcname(arc, used_names)
                     used_names.add(arc)
-                    entries.append((arc, file_path))
+                    entries.append((arc, file_path, size))
             except FSError:
                 raise
             except OSError as e:
@@ -1530,3 +1543,47 @@ def collect_zip_entries(
     if not entries:
         raise FSError("Nothing to download (empty folder or no readable files)", 400)
     return entries
+
+
+def plan_zip_parts(
+    entries: list[tuple[str, int]], *, max_bytes: int, max_files: int
+) -> list[dict[str, Any]]:
+    """
+    Split zip members, sorted by archive path, into parts under both caps.
+
+    Each part is a range of archive paths: members after ``after`` (exclusive)
+    through ``through`` (inclusive); ``None`` leaves that end open, so a file
+    added between planning and download still lands in exactly one part. A
+    single member larger than ``max_bytes`` gets a part of its own.
+    """
+    parts: list[dict[str, Any]] = []
+    current: list[tuple[str, int]] = []
+    current_bytes = 0
+    for arc, size in sorted(entries):
+        if current and (current_bytes + size > max_bytes or len(current) >= max_files):
+            parts.append({"last": current[-1][0], "size": current_bytes, "files": len(current)})
+            current, current_bytes = [], 0
+        current.append((arc, size))
+        current_bytes += size
+    if current:
+        parts.append({"last": current[-1][0], "size": current_bytes, "files": len(current)})
+    return [
+        {
+            "after": parts[i - 1]["last"] if i else None,
+            "through": part["last"] if i < len(parts) - 1 else None,
+            "size": part["size"],
+            "files": part["files"],
+        }
+        for i, part in enumerate(parts)
+    ]
+
+
+def zip_part_entries(
+    entries: list[tuple[str, Path]], *, after: str | None, through: str | None
+) -> list[tuple[str, Path]]:
+    """Members of one planned part (see ``plan_zip_parts``), sorted by archive path."""
+    return sorted(
+        (arc, path)
+        for arc, path in entries
+        if (after is None or arc > after) and (through is None or arc <= through)
+    )

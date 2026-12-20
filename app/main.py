@@ -73,6 +73,7 @@ from fsops import (
     FSError,
     as_user,
     collect_zip_entries,
+    collect_zip_entries_sized,
     delete,
     disk_usage,
     empty_recycle,
@@ -86,7 +87,9 @@ from fsops import (
     open_authorized_path,
     open_for_download,
     open_zip_member,
+    plan_zip_parts,
     zip_member_size,
+    zip_part_entries,
     rename,
     resolve_rel,
     resolve_within,
@@ -2480,23 +2483,16 @@ def api_thumbnail_warm(
     return {"ok": True, "queued": queued}
 
 
-_ZIP_MAX_FILES = 10_000  # files after folder expansion
+_ZIP_MAX_FILES = 10_000  # files in one zip (or one part of a split download)
 _ZIP_MAX_SELECTION = 500  # top-level paths in the query
-_ZIP_MAX_TOTAL = 8 * 1024 * 1024 * 1024  # 8 GiB total payload cap
+_ZIP_MAX_TOTAL = 8 * 1024 * 1024 * 1024  # 8 GiB in one zip (or one part)
+# A selection over the per-zip caps downloads as several part zips
+# (/api/download/zip/parts); these bound the walk behind the whole split.
+_ZIP_SPLIT_MAX_FILES = 200_000
+_ZIP_SPLIT_MAX_TOTAL = 4 * 1024 ** 4  # 4 TiB
 
 
-@app.get("/api/download/zip")
-def api_download_zip(
-    request: Request,
-    path: list[str] = Query(default=[]),
-) -> StreamingResponse:
-    """Stream a STORE zip of files and/or folders. Query: ?path=a&path=b.
-
-    Folders are expanded recursively (symlinks / #recycle / temp junk skipped).
-    STORE method only — no recompress; streams under X-Accel-Buffering: no.
-    """
-    user = _require_user(request)
-    share = _active_share(request, user)
+def _zip_paths(path: list[str]) -> list[str]:
     paths = [p for p in path if (p or "").strip()]
     if not paths:
         raise HTTPException(status_code=400, detail="No paths given")
@@ -2505,32 +2501,101 @@ def api_download_zip(
             status_code=400,
             detail=f"Too many items (max {_ZIP_MAX_SELECTION})",
         )
+    return paths
+
+
+def _collect_zip_selection(
+    user: dict[str, Any], paths: list[str], *, max_files: int, max_total: int
+) -> list[tuple[str, Path, int]]:
+    """Members of a zip of ``paths`` the user may read. Call inside ``use_share_root``."""
+    checker = _team_checker(user)
+    for rel in paths:
+        checker.check(resolve_rel(rel), write=False)
+    entries = collect_zip_entries_sized(
+        paths, user["uid"], user["gid"], max_files=max_files, max_total=max_total
+    )
+    # A folder above Team Projects (the drive root) leaves out other teams' files.
+    return [entry for entry in entries if checker.may_read(entry[1])]
+
+
+@app.get("/api/download/zip/parts")
+def api_download_zip_parts(
+    request: Request,
+    path: list[str] = Query(default=[]),
+) -> dict[str, Any]:
+    """Plan a zip download of ``path`` as parts of at most 8 GiB / 10k files each.
+
+    Each part is an archive-path range; fetch it from /api/download/zip with
+    ``after`` / ``through``. One part means the plain zip URL works.
+    """
+    user = _require_user(request)
+    share = _active_share(request, user)
+    paths = _zip_paths(path)
+    try:
+        with use_share_root(share_path(share)):
+            entries = _collect_zip_selection(
+                user, paths, max_files=_ZIP_SPLIT_MAX_FILES, max_total=_ZIP_SPLIT_MAX_TOTAL
+            )
+    except FSError as e:
+        raise _fs_http(e) from e
+    if not entries:
+        raise HTTPException(status_code=400, detail="Nothing to download (empty folder or no readable files)")
+    parts = plan_zip_parts(
+        [(arc, size) for arc, _src, size in entries],
+        max_bytes=_ZIP_MAX_TOTAL,
+        max_files=_ZIP_MAX_FILES,
+    )
+    return {"parts": parts}
+
+
+@app.get("/api/download/zip")
+def api_download_zip(
+    request: Request,
+    path: list[str] = Query(default=[]),
+    after: str | None = Query(default=None),
+    through: str | None = Query(default=None),
+    part: int | None = Query(default=None, ge=1),
+    parts: int | None = Query(default=None, ge=1),
+) -> StreamingResponse:
+    """Stream a STORE zip of files and/or folders. Query: ?path=a&path=b.
+
+    Folders are expanded recursively (symlinks / #recycle / temp junk skipped).
+    STORE method only — no recompress; streams under X-Accel-Buffering: no.
+    ``after`` / ``through`` select one part planned by /api/download/zip/parts;
+    ``part`` / ``parts`` only name the file.
+    """
+    user = _require_user(request)
+    share = _active_share(request, user)
+    paths = _zip_paths(path)
+    split = after is not None or through is not None or part is not None
 
     try:
         with use_share_root(share_path(share)) as root:
-            checker = _team_checker(user)
-            for rel in paths:
-                checker.check(resolve_rel(rel), write=False)
-            entries = collect_zip_entries(
+            sized = _collect_zip_selection(
+                user,
                 paths,
-                user["uid"],
-                user["gid"],
-                max_files=_ZIP_MAX_FILES,
-                max_total=_ZIP_MAX_TOTAL,
+                max_files=_ZIP_SPLIT_MAX_FILES if split else _ZIP_MAX_FILES,
+                max_total=_ZIP_SPLIT_MAX_TOTAL if split else _ZIP_MAX_TOTAL,
             )
-            # A folder above Team Projects (the drive root) leaves out other teams' files.
-            entries = [(arc, src) for arc, src in entries if checker.may_read(src)]
     except FSError as e:
         raise _fs_http(e) from e
+    entries = [(arc, src) for arc, src, _size in sized]
+    if split:
+        entries = zip_part_entries(entries, after=after, through=through)
+        if not entries:
+            raise HTTPException(status_code=404, detail="This part has no files. Start the download again.")
 
     # Name the archive after a single top-level selection when possible.
     if len(paths) == 1:
         base = Path(paths[0].rstrip("/")).name or "download"
         zip_name = f"{base}.zip"
-    elif len(entries) == 1:
+    elif len(entries) == 1 and not split:
         zip_name = f"{Path(entries[0][0]).name}.zip"
     else:
         zip_name = f"InFocus-Drive-{len(paths)}-items.zip"
+    if part is not None:
+        suffix = f"-part-{part}-of-{parts}" if parts else f"-part-{part}"
+        zip_name = f"{zip_name[:-4]}{suffix}.zip"
     return _zip_response(entries, zip_name, root=root, uid=int(user["uid"]), gid=int(user["gid"]))
 
 
