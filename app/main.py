@@ -2927,7 +2927,7 @@ _CLI_STATE_RE = re.compile(r"[A-Za-z0-9_-]{16,128}")
 _CLI_PAGE_HEADERS = {
     "Content-Security-Policy": (
         "default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self' data:; "
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
+        "style-src 'self' 'unsafe-inline'; font-src 'self'; "
         # The consent form posts to us, and we 303 it to the CLI's loopback listener.
         "form-action 'self' http://127.0.0.1:*; base-uri 'none'; frame-ancestors 'none'"
     ),
@@ -2941,7 +2941,7 @@ _CLI_PAGE_HEADERS = {
 _TEAM_KEEP_HEADERS = {
     "Content-Security-Policy": (
         "default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self' data:; "
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
+        "style-src 'self' 'unsafe-inline'; font-src 'self'; "
         "form-action 'none'; base-uri 'none'; frame-ancestors 'none'"
     ),
     "X-Frame-Options": "DENY",
