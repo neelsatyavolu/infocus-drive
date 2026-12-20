@@ -2,9 +2,9 @@
  * InFocus Drive — file browser front end.
  * Talks to the FastAPI backend in api.js and renders the InFocus design system UI.
  */
-import { bindEmailSignIn } from "./email-sign-in.js?v=20261220-zipparts";
-import * as api from "./api.js?v=20261220-zipparts";
-import { ApiError } from "./api.js?v=20261220-zipparts";
+import { bindEmailSignIn } from "./email-sign-in.js?v=20261220-zipparts2";
+import * as api from "./api.js?v=20261220-zipparts2";
+import { ApiError } from "./api.js?v=20261220-zipparts2";
 import {
   describeKind,
   displayName,
@@ -23,8 +23,8 @@ import {
   isUnderRecycle,
   pathParts,
   previewKind,
-} from "./format.js?v=20261220-zipparts";
-import { $, el, icon, show } from "./dom.js?v=20261220-zipparts";
+} from "./format.js?v=20261220-zipparts2";
+import { $, el, icon, show } from "./dom.js?v=20261220-zipparts2";
 import {
   setQuickScope,
   listFavorites,
@@ -33,7 +33,7 @@ import {
   listRecents,
   pushRecent,
   removePath,
-} from "./quick.js?v=20261220-zipparts";
+} from "./quick.js?v=20261220-zipparts2";
 
 const THEME_KEY = "ifd-theme";
 const VIEW_KEY = "ifd-view";
@@ -2462,6 +2462,12 @@ function downloadItems(items) {
   // Open the picker now so Chromium still counts this as a user gesture. A
   // selection over one zip's cap downloads as several parts, so ask for a folder.
   const dirPromise = knownSize > api.ZIP_PART_MAX_BYTES ? api.saveDirectoryPicker() : null;
+  if (dirPromise) {
+    // Chrome refuses Downloads itself ("contains system files"), only folders in it.
+    toast("This downloads as several zips. Choose or make a folder inside Downloads for them.", "ok", {
+      duration: 15000,
+    });
+  }
   void queueZipDownload({
     paths,
     zipName,
@@ -2539,7 +2545,7 @@ function openPreview(item) {
     downloadItems([item]);
     return;
   }
-  import("./viewer.js?v=20261220-zipparts").then(({ openPreview: openViewer }) => {
+  import("./viewer.js?v=20261220-zipparts2").then(({ openPreview: openViewer }) => {
     openViewer(item, {
       siblings: visibleItems().filter((entry) => previewKind(entry)),
       downloadUrl: api.downloadUrl,
