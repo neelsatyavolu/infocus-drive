@@ -3,7 +3,7 @@
  * Every call throws ApiError on failure so callers can branch on status.
  */
 
-import { newTransfer, usesSecondConnection } from "./bulk.js?v=20261129-xfer2";
+import { newTransfer, usesSecondConnection } from "./bulk.js?v=20261220-zipparts";
 
 export class ApiError extends Error {
   constructor(message, status) {
@@ -976,11 +976,28 @@ export function discardUploadResume(path, file) {
  * ZIP download URL for file and/or folder paths (GET ?path=&path=).
  * Folders are expanded server-side into a streamed STORE archive.
  */
-export function downloadZipUrl(paths) {
+export function downloadZipUrl(paths, part = null) {
   const q = new URLSearchParams();
   for (const p of paths) q.append("path", p || "");
+  if (part) {
+    if (part.after != null) q.set("after", part.after);
+    if (part.through != null) q.set("through", part.through);
+    q.set("part", String(part.number));
+    q.set("parts", String(part.count));
+  }
   if (activeShare) q.set("share", activeShare);
   return `/api/download/zip?${q.toString()}`;
+}
+
+/** Server cap on one zip; a bigger selection downloads as several part zips. */
+export const ZIP_PART_MAX_BYTES = 8 * 1024 ** 3;
+
+/** Plan a zip of `paths` as parts: [{ after, through, size, files }]. */
+export async function zipParts(paths) {
+  const q = new URLSearchParams();
+  for (const p of paths) q.append("path", p || "");
+  const data = await request(`/api/download/zip/parts?${q.toString()}`);
+  return data.parts || [];
 }
 
 function parseContentDisposition(header) {
@@ -1030,6 +1047,23 @@ export function saveFilePicker(filename) {
         : {}),
     })).catch((err) => {
       if (refusedByBrowser(err)) return null;
+      throw err;
+    });
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Open the Chromium folder picker during a user gesture, for a download that
+ * writes several files (split zips). Same null / reject rules as saveFilePicker.
+ */
+export function saveDirectoryPicker() {
+  if (typeof window.showDirectoryPicker !== "function") return null;
+  const opened = Date.now();
+  try {
+    return Promise.resolve(window.showDirectoryPicker({ mode: "readwrite", startIn: "downloads" })).catch((err) => {
+      if (err?.name === "AbortError" && Date.now() - opened < PICKER_INSTANT_ABORT_MS) return null;
       throw err;
     });
   } catch {
