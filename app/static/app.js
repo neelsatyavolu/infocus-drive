@@ -4264,14 +4264,19 @@ function renderUploads() {
 
   const list = $("upload-list");
   list.textContent = "";
+  // Active first, then failures (so they stay in view), then the queue, then done.
   const displayPriority = (entry) =>
     entry.status === "uploading" || entry.status === "downloading"
       ? 0
-      : entry.status === "done" ? 2 : 1;
+      : entry.status === "error" ? 1 : entry.status === "done" ? 3 : 2;
   const orderedTransfers = [...transfers].sort(
     (a, b) => displayPriority(a) - displayPriority(b),
   );
-  for (const entry of orderedTransfers) {
+  // A dropped folder can hold thousands of files: drawing a row for each on
+  // every update froze the page. The header and footer still count them all.
+  const TRAY_MAX_ROWS = 200;
+  const hiddenRows = Math.max(0, orderedTransfers.length - TRAY_MAX_ROWS);
+  for (const entry of orderedTransfers.slice(0, TRAY_MAX_ROWS)) {
     const isDl = entry.direction === "download";
     const processingFile = isUploadProcessing(entry);
     const active = !processingFile && (entry.status === "uploading" || entry.status === "downloading");
@@ -4367,6 +4372,11 @@ function renderUploads() {
         el("div", { class: "upload__track" }, [bar]),
       ]),
     );
+  }
+  if (hiddenRows) {
+    list.append(el("div", { class: "upload upload--more" }, [
+      el("span", { class: "upload__detail", text: `and ${hiddenRows.toLocaleString()} more` }),
+    ]));
   }
 }
 
@@ -4647,7 +4657,7 @@ async function startUploads(files) {
 
   async function runOne(entry) {
     if (authLost) return;
-    renderUploads();
+    scheduleRenderUploads();
 
     const dest = entry.targetPath != null ? entry.targetPath : basePath;
     try {
@@ -4656,7 +4666,7 @@ async function startUploads(files) {
         const controller = new AbortController();
         entry.abort = () => controller.abort();
         entry.checking = true;
-        renderUploads();
+        scheduleRenderUploads();
         try {
           entry.skipped = await api.uploadFileUnchanged(joinRelPath(dest, entry.file.name), entry.file, controller.signal);
         } catch (error) {
@@ -4674,7 +4684,7 @@ async function startUploads(files) {
           scheduleRenderUploads();
         });
         entry.abort = abort;
-        renderUploads();
+        scheduleRenderUploads();
         await promise;
       }
       entry.status = "done";
@@ -4695,7 +4705,7 @@ async function startUploads(files) {
       }
     }
     entry.abort = null;
-    renderUploads();
+    scheduleRenderUploads();
   }
 
   async function worker() {
@@ -4713,6 +4723,7 @@ async function startUploads(files) {
     await Promise.all(Array.from({ length: concurrency }, () => worker()));
   } while (!authLost && state.uploads.some((entry) => entry.status === "pending"));
 
+  renderUploads();
   state.uploadRunning = false;
   if (authLost) return;
 
