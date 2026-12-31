@@ -43,12 +43,12 @@ struct GroupTextSheet: View {
                     .buttonStyle(.brandPrimary)
                     .disabled(busy || !canSave)
             }
-            .padding(Brand.gutter)
+            .screenPadding()
             .brandBackground()
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(busy) }
+                BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(busy) }
             }
         }
         .presentationDetents([.medium, .large])
@@ -110,12 +110,12 @@ struct RevisionsSheet: View {
                     .buttonStyle(.brandPrimary)
                     .disabled(busy || note.count > GroupReviewLogic.noteMax)
             }
-            .padding(Brand.gutter)
+            .screenPadding()
             .brandBackground()
             .navigationTitle("Initial Cut")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(busy) }
+                BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(busy) }
             }
         }
         .presentationDetents([.medium, .large])

@@ -36,7 +36,7 @@ struct BrainstormScreen: View {
                     }
                 }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .refreshable { docDrafts = [:]; await load() }
         .brandBackground()
@@ -284,7 +284,6 @@ private struct ProofSlotView: View {
                 .frame(maxWidth: .infinity)
                 .aspectRatio(3 / 4, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: Brand.radius))
-                .overlay(RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(Brand.line))
             }
             .buttonStyle(.plain)
             .disabled(proof == nil && (!canEdit || busy))
@@ -297,7 +296,7 @@ private struct ProofSlotView: View {
                 .disabled(busy)
                 .accessibilityLabel("Remove proof \(slot)")
             } else {
-                Text("Proof \(slot)").font(.small).foregroundStyle(Brand.muted).frame(minHeight: 44)
+                Color.clear.frame(height: 0)
             }
         }
     }
@@ -318,7 +317,7 @@ private struct ProofViewer: View {
             .navigationTitle(proof.fileName)
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.visible, for: .navigationBar)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
+            .toolbar { BarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
         }
     }
 }

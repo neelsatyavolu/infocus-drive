@@ -25,9 +25,9 @@ struct ChatComposer: View {
                 Button(action: send) {
                     Image(systemName: "arrow.up")
                         .font(.system(size: 17, weight: .bold))
-                        .foregroundStyle(Brand.onBrand)
+                        .foregroundStyle(Brand.onPrimary)
                         .frame(width: 44, height: 44)
-                        .background(canSend ? Brand.fill : Brand.fill.opacity(0.4),
+                        .background(canSend ? Brand.primary : Brand.primary.opacity(0.4),
                                     in: RoundedRectangle(cornerRadius: Brand.radius))
                 }
                 .disabled(!canSend)

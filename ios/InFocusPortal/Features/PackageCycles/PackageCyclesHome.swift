@@ -35,7 +35,7 @@ struct PackageCyclesHome: View {
                     if let cycles { CyclesView(store: cycles) } else { SkeletonList() }
                 }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .refreshable { await reload() }
         .brandBackground()

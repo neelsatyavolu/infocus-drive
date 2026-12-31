@@ -16,7 +16,7 @@ The source has no hostnames: `Config/Portal.xcconfig` reads them from `Config/Po
 project.yml                XcodeGen spec (the .xcodeproj is generated and gitignored)
 Config/Portal.xcconfig     Build-time hosts and team (real values in Portal.local.xcconfig)
 InFocusPortal/App          Entry point, app delegate (push), AppModel (welcome ⇄ tabs), RootView, AppConfig
-InFocusPortal/Design       Colors, Lexend + Geist Mono, buttons, cards, nameplate, loading/empty/error states
+InFocusPortal/Design       Colors, Lexend + Geist Mono, buttons, bars, cards, page header, loading/empty/error states
 InFocusPortal/Networking   PortalClient (signed-in JSON API), errors, dates, Loadable, streamed uploads
 InFocusPortal/Session      Signed-in person and role flags (SessionStore), appearance preference
 InFocusPortal/Navigation   Tabs, typed routes, deep links, router, badges

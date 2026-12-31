@@ -87,10 +87,10 @@ struct CrewChips: View {
                 Button(action: onAdd) {
                     Label(addLabel, systemImage: "plus")
                         .font(.lexend(14, .medium, relativeTo: .subheadline))
-                        .foregroundStyle(Brand.green)
-                        .padding(.horizontal, 10)
+                        .foregroundStyle(Brand.secondary)
+                        .padding(.horizontal, 12)
                         .frame(minHeight: 36)
-                        .overlay(RoundedRectangle(cornerRadius: Brand.tagRadius).strokeBorder(Brand.line))
+                        .background(Brand.quiet, in: Capsule())
                 }
                 .buttonStyle(.plain)
                 .disabled(disabled)

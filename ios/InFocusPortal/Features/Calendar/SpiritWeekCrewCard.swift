@@ -36,9 +36,8 @@ struct SpiritWeekCrewCard: View {
     private func list(_ role: String, names: [String], hint: String?) -> some View {
         let label = Self.labels[role] ?? role
         return VStack(alignment: .leading, spacing: 8) {
-            Text(label.uppercased())
+            Text(label)
                 .font(.lexend(11, .medium, relativeTo: .caption2))
-                .tracking(1.4)
                 .foregroundStyle(Brand.muted)
             if let hint { Text(hint).font(.small).foregroundStyle(Brand.muted) }
             if names.isEmpty && role == "Filmers" {

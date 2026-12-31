@@ -25,7 +25,7 @@ struct RevisionUploadButton: View {
                 Button {
                     choosing = true
                 } label: {
-                    if checking { ProgressView().tint(Brand.onBrand) } else { Label("Upload revision", systemImage: "arrow.up.circle") }
+                    if checking { ProgressView().tint(Brand.onPrimary) } else { Label("Upload revision", systemImage: "arrow.up.circle") }
                 }
                 .buttonStyle(.brandPrimary)
                 .disabled(checking)

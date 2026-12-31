@@ -12,15 +12,12 @@ struct WelcomeView: View {
                 Image(HarvestArt.wordmark)
                     .accessibilityLabel("InFocus")
                 VStack(alignment: .leading, spacing: 10) {
-                    Eyebrow(text: "Portal")
                     Text("Your packages, grades, scripts and the show, in one place.")
                         .font(.lexend(26, .semibold, relativeTo: .title))
                         .tracking(-0.4)
                         .foregroundStyle(Brand.foreground)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                // The plate's green strip (DESIGN.md §10: the web nameplate).
-                Rectangle().fill(Brand.fill).frame(width: 48, height: 4)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Spacer(minLength: 48)
@@ -36,7 +33,7 @@ struct WelcomeView: View {
                     model.signInWithSchoolAccount()
                 } label: {
                     HStack(spacing: 10) {
-                        if model.signingIn { ProgressView().tint(Brand.onBrand) }
+                        if model.signingIn { ProgressView().tint(Brand.onPrimary) }
                         Text(model.signingIn ? "Signing in…" : "Sign in with your school account")
                     }
                 }

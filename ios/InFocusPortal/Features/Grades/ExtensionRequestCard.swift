@@ -20,7 +20,7 @@ struct ExtensionRequestCard: View {
                 Text("Cycle \(request.cycleNumber) · \(ExtensionRequest.daysLabel(request.headlineDays))")
                     .headline(.h3)
                 Spacer(minLength: 8)
-                StatusTag(text: request.status.rawValue, tone: tone)
+                StatusTag(text: request.status.rawValue.capitalized, tone: tone)
             }
             Text(request.groupTopic.isEmpty ? request.groupLabel : "\(request.groupLabel) · “\(request.groupTopic)”")
                 .font(.small)
@@ -146,7 +146,7 @@ private struct FlowRow: View {
             .foregroundStyle(item.mark == "declined" ? Brand.danger : item.mark == "agreed" ? Brand.foreground : Brand.muted)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background(item.mark == "agreed" ? Brand.greenTint : Brand.raised, in: RoundedRectangle(cornerRadius: Brand.tagRadius))
+            .background(item.mark == "agreed" ? Brand.selected : Brand.raised, in: RoundedRectangle(cornerRadius: Brand.tagRadius))
             .accessibilityLabel("\(item.name), \(item.mark)")
         }
     }

@@ -70,6 +70,9 @@ struct QuickActions: View {
                 }
                 tile("Calendar", "calendar") { router.select(.calendar) }
                 tile("Messages", "bubble.left.and.bubble.right") { router.select(.messages) }
+                if session.user?.isProducer == true {
+                    tile("Meetings", "video") { router.push(.meetings(.home), on: .more); router.select(.more) }
+                }
                 if session.user?.seesStudentGrades == true {
                     tile("Grades", "chart.bar") { router.push(.grades(.grades), on: .more); router.select(.more) }
                 }
@@ -103,9 +106,9 @@ struct ActivitySection: View {
                     HStack(spacing: 12) {
                         Text(entry.initials)
                             .font(.lexend(12, .semibold))
-                            .foregroundStyle(Brand.onBrand)
+                            .foregroundStyle(Brand.secondary)
                             .frame(width: 32, height: 32)
-                            .background(Brand.fill, in: Circle())
+                            .background(Brand.raised, in: Circle())
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("\(entry.actorName ?? "Someone") \(entry.verb) \(entry.subject ?? "")")

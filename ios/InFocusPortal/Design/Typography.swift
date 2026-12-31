@@ -20,6 +20,8 @@ extension Font {
     static let h1 = lexend(26, .semibold, relativeTo: .title)
     static let h2 = lexend(21, .semibold, relativeTo: .title2)
     static let h3 = lexend(17, .semibold, relativeTo: .headline)
+    /// The title over a group of rows or cards.
+    static let section = lexend(18, .semibold, relativeTo: .headline)
     static let bodyText = lexend(16, relativeTo: .body)
     static let small = lexend(13, relativeTo: .footnote)
     static let button = lexend(15, .medium, relativeTo: .body)
@@ -32,13 +34,13 @@ extension View {
     }
 }
 
-/// ALL CAPS label with wide tracking: kickers, section titles, tags.
+/// A small quiet label over a title or a group of values, in sentence case.
 struct Eyebrow: View {
     let text: String
-    var color: Color = Brand.green
-    var size: CGFloat = 12
+    var color: Color = Brand.muted
+    var size: CGFloat = 13
 
-    init(_ text: String, color: Color = Brand.green, size: CGFloat = 12) {
+    init(_ text: String, color: Color = Brand.muted, size: CGFloat = 13) {
         self.text = text
         self.color = color
         self.size = size
@@ -49,10 +51,9 @@ struct Eyebrow: View {
     }
 
     var body: some View {
-        Text(text.uppercased())
+        Text(text)
             .font(.lexend(size, .medium, relativeTo: .caption))
-            .tracking(size * 0.14)
             .foregroundStyle(color)
-            .lineLimit(1)
+            .lineLimit(2)
     }
 }

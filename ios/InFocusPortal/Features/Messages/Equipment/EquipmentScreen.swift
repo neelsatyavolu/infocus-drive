@@ -28,7 +28,7 @@ struct EquipmentScreen: View {
         .navigationTitle("Equipment")
         .toolbar {
             if model?.canManage == true && !SampleMode.isOn { // the kiosk and passkeys are web pages
-                ToolbarItem(placement: .topBarTrailing) {
+                BarItem(placement: .topBarTrailing) {
                     Menu {
                         Button("Checkout kiosk on the web", systemImage: "barcode.viewfinder") {
                             router.openPortal("equipment", title: "Checkout")

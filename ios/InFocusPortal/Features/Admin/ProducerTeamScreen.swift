@@ -28,7 +28,7 @@ struct ProducerTeamScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if state.value?.canManage == true {
-                ToolbarItem(placement: .topBarTrailing) {
+                BarItem(placement: .topBarTrailing) {
                     Button("Assign role", systemImage: "plus") { assigning = true }
                 }
             }
@@ -54,7 +54,7 @@ struct ProducerTeamScreen: View {
     }
 
     private func list(_ team: ProducerTeam) -> some View {
-        List {
+        BrandList {
             ForEach(team.groups, id: \.role) { group in
                 Section(group.role.label) {
                     ForEach(group.entries) { entry in
@@ -143,7 +143,7 @@ private struct AssignRoleSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            BrandList {
                 Section {
                     Picker("Role", selection: $role) {
                         ForEach(AssignableRole.allCases) { Text($0.label).tag($0) }
@@ -165,7 +165,7 @@ private struct AssignRoleSheet: View {
             .navigationTitle("Assign role")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             }
         }
     }

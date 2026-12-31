@@ -21,7 +21,7 @@ struct SlackPostDetailView: View {
                     }
                 }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .brandBackground()
         .navigationTitle("Announcement")

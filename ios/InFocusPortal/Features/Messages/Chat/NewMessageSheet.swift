@@ -37,7 +37,7 @@ struct NewMessageSheet: View {
             .navigationTitle("New message")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             }
         }
     }

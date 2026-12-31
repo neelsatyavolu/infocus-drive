@@ -63,7 +63,7 @@ struct MeetingsScreen: View {
                         }
                     }
                 }
-                .padding(Brand.gutter)
+                .screenPadding()
             }
         }
         .refreshable { await model.load() }

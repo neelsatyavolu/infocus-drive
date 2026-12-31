@@ -153,7 +153,7 @@ enum ReviewStub {
         let size = CGSize(width: 1200, height: 800)
         let title = items.first { $0.id == mediaId }?.title ?? "Sample photo"
         let image = UIGraphicsImageRenderer(size: size).image { context in
-            Brand.uiFill.setFill()
+            Brand.uiGreen.setFill()
             context.fill(CGRect(origin: .zero, size: size))
             UIColor(white: 1, alpha: 0.12).setFill()
             context.fill(CGRect(x: 0, y: size.height * 0.62, width: size.width, height: size.height * 0.38))

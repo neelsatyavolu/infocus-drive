@@ -46,8 +46,7 @@ struct GradesParticipation: View {
                 }
                 .foregroundStyle(Brand.foreground)
                 .frame(maxWidth: .infinity, minHeight: 44)
-                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius))
-                .overlay(RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(Brand.line))
+                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.cardRadius))
             }
             .accessibilityLabel("Week: \(weeks[index].label)")
             arrow("chevron.right", label: "Next week", enabled: index < weeks.count - 1) { weekIndex = index + 1 }
@@ -58,8 +57,7 @@ struct GradesParticipation: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .frame(width: 44, height: 44)
-                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius))
-                .overlay(RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(Brand.line))
+                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.cardRadius))
         }
         .foregroundStyle(enabled ? Brand.foreground : Brand.muted)
         .disabled(!enabled)
@@ -109,8 +107,9 @@ private struct DayRow: View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(day.weekday) · \(String(day.date.suffix(5)))")
-                    .font(.mono(13))
-                    .foregroundStyle(Brand.secondary)
+                    .font(.lexend(14, .medium, relativeTo: .subheadline))
+                    .monospacedDigit()
+                    .foregroundStyle(Brand.foreground)
                 Text(GradesPresentation.dayKind(day.kind) + (day.label.isEmpty ? "" : " · \(day.label)"))
                     .font(.small)
                     .foregroundStyle(Brand.muted)

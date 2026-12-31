@@ -33,7 +33,7 @@ struct EmailNotificationsScreen: View {
     }
 
     private func form(_ preferences: NotificationPreferences) -> some View {
-        Form {
+        BrandForm {
             Section {
                 Toggle("Email me", isOn: Binding(get: { preferences.emailEnabled }, set: { on in
                     var next = preferences
@@ -43,6 +43,7 @@ struct EmailNotificationsScreen: View {
             } footer: {
                 Text(preferences.emailEnabled ? "Emails go to \(preferences.notificationEmail ?? session.user?.email ?? "your account email")."
                      : "Email is off. You won't get Portal emails or the iPhone notifications that come with them.")
+                    .font(.small)
             }
             Section {
                 ForEach(NotificationPreferences.Category.allCases) { category in
@@ -52,9 +53,11 @@ struct EmailNotificationsScreen: View {
                 }
             } header: {
                 Text("Send me")
+                    .font(.lexend(15, .medium))
             } footer: {
                 if !preferences.emailEnabled { Text("These apply when email is on.") }
             }
+            .font(.small)
             Section {
                 TextField("Notification email", text: $emailInput, prompt: Text(session.user?.email ?? "name@example.edu"))
                     .keyboardType(.emailAddress)
@@ -69,8 +72,10 @@ struct EmailNotificationsScreen: View {
                     .disabled(emailInput.trimmingCharacters(in: .whitespaces) == (preferences.notificationEmail ?? ""))
             } header: {
                 Text("Send to")
+                    .font(.lexend(15, .medium))
             } footer: {
                 Text("Leave empty to use your account email.")
+                    .font(.small)
             }
             Section {
                 Button(sendingTest ? "Sending…" : "Send a test email") { Task { await sendTest() } }

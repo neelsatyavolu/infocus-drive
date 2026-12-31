@@ -17,7 +17,7 @@ struct NewExtensionRequestSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 Section {
                     Picker("Cycle", selection: $cycle) {
                         ForEach(1...Self.maxCycle, id: \.self) { Text("Cycle \($0)").tag($0) }
@@ -43,8 +43,8 @@ struct NewExtensionRequestSheet: View {
             .navigationTitle("Request an extension")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                BarItem(placement: .confirmationAction) {
                     Button("Submit") { Task { await send() } }
                         .disabled(saving || !ExtensionRequest.isValidDays(days))
                 }

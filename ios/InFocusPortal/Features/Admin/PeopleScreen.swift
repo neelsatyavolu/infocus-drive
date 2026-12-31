@@ -29,7 +29,7 @@ struct PeopleScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $query, prompt: "Name or email")
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            BarItem(placement: .topBarTrailing) {
                 Button("Add person", systemImage: "person.badge.plus") { adding = true }
                     .disabled(state.value == nil)
             }
@@ -51,7 +51,7 @@ struct PeopleScreen: View {
     }
 
     private func list(_ people: [PlatformPerson]) -> some View {
-        List {
+        BrandList {
             if let notice {
                 Text(notice).font(.small).foregroundStyle(Brand.green)
             }
@@ -104,7 +104,7 @@ private struct AddPersonSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 Section {
                     TextField("Full name", text: $name)
                         .textContentType(.name)
@@ -125,8 +125,8 @@ private struct AddPersonSheet: View {
             .navigationTitle("Add person")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                BarItem(placement: .confirmationAction) {
                     if saving { ProgressView() } else { Button("Add") { Task { await add() } } }
                 }
             }
@@ -174,7 +174,7 @@ private struct PersonSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 Section("Account") {
                     LabeledContent("Name", value: person.name ?? "Not set")
                     LabeledContent("Email", value: person.email ?? "None")
@@ -205,8 +205,8 @@ private struct PersonSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .disabled(busy)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                BarItem(placement: .confirmationAction) {
                     if busy { ProgressView() } else {
                         Button("Save") { Task { await saveNickname() } }
                             .disabled(trimmed == (person.nickname ?? ""))

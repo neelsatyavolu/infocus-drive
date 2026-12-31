@@ -14,9 +14,8 @@ struct MonthGrid: View {
         VStack(spacing: 8) {
             LazyVGrid(columns: columns, spacing: 6) {
                 ForEach(["Mon", "Tue", "Wed", "Thu", "Fri"], id: \.self) { name in
-                    Text(name.uppercased())
+                    Text(name)
                         .font(.lexend(11, .medium, relativeTo: .caption2))
-                        .tracking(1.2)
                         .foregroundStyle(Brand.muted)
                         .accessibilityHidden(true)
                 }
@@ -71,26 +70,25 @@ private struct DayCell: View {
             if let word {
                 Text(word)
                     .font(.lexend(10, .medium, relativeTo: .caption2))
-                    .tracking(1)
-                    .foregroundStyle(day.kind == .show ? Brand.onBrand : Brand.secondary)
-                    .padding(.horizontal, 4)
-                    .padding(.vertical, 1)
-                    .background(day.kind == .show ? Brand.fill : Brand.raised, in: RoundedRectangle(cornerRadius: Brand.tagRadius))
+                    .foregroundStyle(day.kind == .show ? Brand.onPrimary : Brand.secondary)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(day.kind == .show ? Brand.primary : Brand.raised, in: RoundedRectangle(cornerRadius: Brand.tagRadius))
             }
         }
         .padding(6)
         .frame(maxWidth: .infinity, minHeight: 64, alignment: .topLeading)
         .background(day.kind == .holiday ? Brand.background : Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius))
-        .overlay(RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(isToday ? Brand.green : Brand.line, lineWidth: isToday ? 2 : 1))
+        .overlay(RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(isToday ? Brand.green : .clear, lineWidth: 2))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibility)
     }
 
     private var word: String? {
         switch day.kind {
-        case .show: "SHOW"
+        case .show: "Show"
         case .pa: "PA"
-        case .holiday: "OFF"
+        case .holiday: "Off"
         case .none: nil
         }
     }

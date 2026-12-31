@@ -9,7 +9,7 @@ struct ClassBoardSettingsSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 cycleSection
             }
             .font(.bodyText)
@@ -18,7 +18,7 @@ struct ClassBoardSettingsSheet: View {
             .navigationTitle("Board settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                BarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
             .task { await model.load(api: api) }
             .refreshable { await model.load(api: api) }

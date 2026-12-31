@@ -213,7 +213,6 @@ final class SeasonStoreTests: XCTestCase {
         XCTAssertTrue(christmas.isOn)
         XCTAssertEqual(SeasonPalette.active, .christmas)
         let dark = UITraitCollection(userInterfaceStyle: .dark)
-        XCTAssertEqual(Brand.uiFill.resolvedColor(with: dark), UIColor(hex: 0x0A6B3C))
         XCTAssertEqual(Brand.uiGreen.resolvedColor(with: dark), UIColor(hex: 0x23A05C))
         XCTAssertEqual(HarvestArt.wordmark, "WordmarkChristmas")
 
@@ -229,7 +228,7 @@ final class SeasonStoreTests: XCTestCase {
         now = local(2027, 10, 20)
         let halloween = store(.halloween, gate: gate())
         XCTAssertTrue(halloween.isOn)
-        XCTAssertEqual(Brand.uiFill.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark)), UIColor(hex: 0xB4440A))
+        XCTAssertEqual(Brand.uiGreen.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark)), UIColor(hex: 0xFF7A1A))
         XCTAssertEqual(HarvestArt.brandMark, "BrandMarkHalloween")
         XCTAssertTrue(halloween.needsWelcome)
         halloween.markWelcomed()

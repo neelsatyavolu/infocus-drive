@@ -9,15 +9,15 @@ struct GroupTileStatus: Equatable {
     static func of(_ row: GroupRow, now: Date = Date()) -> GroupTileStatus {
         func pendingReview(_ submittedAt: Date?, _ label: String) -> GroupTileStatus {
             let suffix = submittedAt.map { " for \(max(0, Int(now.timeIntervalSince($0) / 3_600)))h" } ?? ""
-            return GroupTileStatus(label: "\(label) Pending Review\(suffix)", tone: .warning)
+            return GroupTileStatus(label: "\(label) pending review\(suffix)", tone: .warning)
         }
 
-        if !row.pitching { return GroupTileStatus(label: "Pitch Pending", tone: .neutral) }
+        if !row.pitching { return GroupTileStatus(label: "Pitch pending", tone: .neutral) }
 
         if !row.proofOfContact {
             if row.proofs.count >= BrainstormPackage.proofSlots.count, GoogleDocLink.isValid(row.brainstormDocUrl ?? "") {
                 if row.brainstormNeedsChanges == true {
-                    return GroupTileStatus(label: "Brainstorm Needs Revisions", tone: .danger)
+                    return GroupTileStatus(label: "Brainstorm needs revisions", tone: .danger)
                 }
                 return pendingReview(row.reviewReadyAt?.brainstorming, "Brainstorm")
             }
@@ -26,17 +26,17 @@ struct GroupTileStatus: Equatable {
 
         if !row.aRollBRoll {
             if row.aRollNeedsChanges == true && row.aRollHasMedia {
-                return GroupTileStatus(label: "A-roll/B-roll Needs Revisions", tone: .danger)
+                return GroupTileStatus(label: "A-roll/B-roll needs revisions", tone: .danger)
             }
             if row.aRollHasMedia { return pendingReview(row.reviewReadyAt?.aRoll, "A-roll/B-roll") }
-            return GroupTileStatus(label: "A-roll/B-roll Pending", tone: .neutral)
+            return GroupTileStatus(label: "A-roll/B-roll pending", tone: .neutral)
         }
 
         if row.approvalStage != "APPROVED" {
             let version = cutTitle(row.initialCutVersionNumber)
-            if row.initialCutMediaItemId == nil { return GroupTileStatus(label: "Initial Cut Pending", tone: .neutral) }
+            if row.initialCutMediaItemId == nil { return GroupTileStatus(label: "Initial Cut pending", tone: .neutral) }
             if row.initialCutNeedsRevisions || row.approvalStage == "DRAFT" {
-                return GroupTileStatus(label: "\(version) Needs Revisions", tone: .danger)
+                return GroupTileStatus(label: "\(version) needs revisions", tone: .danger)
             }
             if row.awaitingRevisedInitialCut && row.approvalStage == "ASSOCIATE_REVIEW" {
                 return GroupTileStatus(label: "Approved in Stage 1 · Awaiting revised upload", tone: .success)
@@ -49,19 +49,19 @@ struct GroupTileStatus: Equatable {
                 return GroupTileStatus(label: left == 1 ? "1 exec left" : left > 0 ? "\(left) execs left" : "Waiting for exec approvals",
                                        tone: .warning)
             }
-            return pendingReview(row.reviewReadyAt?.initialCut, version.replacingOccurrences(of: " Version ", with: " V"))
+            return pendingReview(row.reviewReadyAt?.initialCut, version.replacingOccurrences(of: " version ", with: " V"))
         }
 
-        if row.finalCutGraded == true { return GroupTileStatus(label: "Final Cut Graded", tone: .success) }
-        if row.queuedForAir { return GroupTileStatus(label: "Final Cut Queued", tone: .success) }
-        if row.finalCutMediaItemId != nil { return GroupTileStatus(label: "Final Cut Submitted", tone: .warning) }
-        return GroupTileStatus(label: "Final Cut Pending", tone: .neutral)
+        if row.finalCutGraded == true { return GroupTileStatus(label: "Final Cut graded", tone: .success) }
+        if row.queuedForAir { return GroupTileStatus(label: "Final Cut queued", tone: .success) }
+        if row.finalCutMediaItemId != nil { return GroupTileStatus(label: "Final Cut submitted", tone: .warning) }
+        return GroupTileStatus(label: "Final Cut pending", tone: .neutral)
     }
 
-    /// "Initial Cut Version 2", or "Initial Cut" before the first upload.
+    /// "Initial Cut version 2", or "Initial Cut" before the first upload.
     static func cutTitle(_ versionNumber: Int?) -> String {
         guard let versionNumber, versionNumber > 0 else { return "Initial Cut" }
-        return "Initial Cut Version \(versionNumber)"
+        return "Initial Cut version \(versionNumber)"
     }
 }
 

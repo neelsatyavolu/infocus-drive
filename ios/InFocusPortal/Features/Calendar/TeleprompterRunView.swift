@@ -106,7 +106,7 @@ struct TeleprompterRunView: View {
             Spacer(minLength: 4)
             if playback.paused {
                 Text("PAUSED")
-                    .font(.lexend(11, .medium, relativeTo: .caption2)).tracking(1.2)
+                    .font(.lexend(11, .medium, relativeTo: .caption2))
                     .foregroundStyle(RunColors.pausedText)
                     .padding(.horizontal, 8).frame(height: 22)
                     .background(RunColors.pausedFill, in: RoundedRectangle(cornerRadius: Brand.tagRadius))
@@ -342,7 +342,7 @@ private struct TeleprompterRunSettingsSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 Section {
                     slider("Script size", value: $settings.bodyScale, range: TeleprompterRunSettings.bodyRange)
                     slider("Cue size", value: $settings.cueScale, range: TeleprompterRunSettings.cueRange)
@@ -361,7 +361,7 @@ private struct TeleprompterRunSettingsSheet: View {
             .navigationTitle("Font settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
+                BarItem(placement: .cancellationAction) {
                     Button("Reset") { settings = TeleprompterRunSettings(mirror: settings.mirror) }
                 }
             }

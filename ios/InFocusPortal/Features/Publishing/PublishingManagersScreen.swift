@@ -13,7 +13,7 @@ struct PublishingManagersScreen: View {
 
     var body: some View {
         LoadableView(state, retry: { Task { await load() } }) { roster in
-            List {
+            BrandList {
                 Section {
                     if roster.managers.isEmpty {
                         Text("No website managers yet.").foregroundStyle(Brand.secondary)
@@ -43,7 +43,7 @@ struct PublishingManagersScreen: View {
         .brandBackground()
         .navigationTitle("Website managers")
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            BarItem(placement: .topBarTrailing) {
                 Button("Add", systemImage: "person.badge.plus") { adding = true }
                     .disabled(state.value == nil)
             }
@@ -140,7 +140,7 @@ private struct ManagerPicker: View {
             .navigationTitle("Add a website manager")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             }
         }
     }

@@ -35,7 +35,6 @@ struct SlackInlineImage<Fallback: View>: View {
                         }
                     }
                     .clipShape(RoundedRectangle(cornerRadius: Brand.radius))
-                    .overlay(RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(Brand.line))
             }
             .buttonStyle(.plain)
             .disabled(loaded == nil)

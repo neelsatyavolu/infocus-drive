@@ -79,7 +79,6 @@ final class HarvestSeasonStoreTests: XCTestCase {
         XCTAssertTrue(season.isOn)
         XCTAssertTrue(HarvestPalette.isActive)
         let dark = UITraitCollection(userInterfaceStyle: .dark)
-        XCTAssertEqual(Brand.uiFill.resolvedColor(with: dark), UIColor(hex: 0xA4471C))
         XCTAssertEqual(Brand.uiGreen.resolvedColor(with: dark), UIColor(hex: 0xF2A93B))
         XCTAssertEqual(Brand.uiGreen.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light)), UIColor(hex: 0x9A4A10))
 
@@ -87,7 +86,7 @@ final class HarvestSeasonStoreTests: XCTestCase {
         XCTAssertFalse(season.isOn)
         XCTAssertTrue(season.isSeason) // the toggles still show
         XCTAssertFalse(HarvestPalette.isActive)
-        XCTAssertEqual(Brand.uiFill.resolvedColor(with: dark), UIColor(hex: 0x0B6E3E))
+        XCTAssertEqual(Brand.uiGreen.resolvedColor(with: dark), UIColor(hex: 0x2BB36E))
         XCTAssertTrue(store().themeOff, "kept on this device")
     }
 

@@ -11,7 +11,7 @@ struct MoreTab: View {
     @State private var vaultAccess: VaultAccess?
 
     var body: some View {
-        List {
+        BrandList {
             if let user = session.user {
                 Section {
                     NavigationLink(value: Route.more(.settings)) { ProfileRow(user: user) }
@@ -25,7 +25,7 @@ struct MoreTab: View {
                             .badge(badges.count(.more))
                         if !user.isProducer {
                             // Cycle dates and Package of the Cycle winners are for everyone.
-                            row("Cycle Dates", "person.3", .packageCycles(.home))
+                            row("Cycle Dates", "person.2.crop.square.stack", .packageCycles(.home))
                         }
                         // Anyone can read it; the week's announcers can edit it (the PA screen asks the Portal).
                         row("PA script", "mic", .announcements(.pa))
@@ -33,7 +33,7 @@ struct MoreTab: View {
                     if user.isProducer {
                         Section("Producer tools") {
                             row("Meetings", "video", .meetings(.home))
-                            row("Package Cycle", "person.3", .packageCycles(.home))
+                            row("Package Cycle", "person.2.crop.square.stack", .packageCycles(.home))
                             row("People", "person.text.rectangle", .grades(.members))
                             row("Publishing Queue", "play.rectangle.on.rectangle", .publishing(.home))
                             if user.canManageGrades {
@@ -108,9 +108,9 @@ private struct ProfileRow: View {
         HStack(spacing: 12) {
             Text(String(user.displayName.prefix(1)).uppercased())
                 .font(.lexend(18, .semibold))
-                .foregroundStyle(Brand.onBrand)
+                .foregroundStyle(Brand.secondary)
                 .frame(width: 44, height: 44)
-                .background(Brand.fill, in: Circle())
+                .background(Brand.raised, in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(user.name).font(.h3).foregroundStyle(Brand.foreground)

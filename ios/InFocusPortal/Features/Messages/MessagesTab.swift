@@ -20,7 +20,7 @@ struct MessagesTab: View {
         .navigationTitle("Messages")
         .toolbar {
             if model?.state.value?.canStartDirect == true {
-                ToolbarItem(placement: .topBarTrailing) {
+                BarItem(placement: .topBarTrailing) {
                     Button { composing = true } label: { Image(systemName: "square.and.pencil") }
                         .accessibilityLabel("New message")
                 }
@@ -80,10 +80,10 @@ private struct InboxList: View {
                     Text(Self.moderationNote)
                         .font(.small)
                         .foregroundStyle(Brand.muted)
-                        .padding(Brand.gutter)
+                        .screenPadding()
                 }
             } else {
-                List {
+                BrandList {
                     ForEach(model.chats) { chat in
                         Button { open(chat) } label: {
                             InboxRow(chat: chat, isOpening: model.opening == chat.id,

@@ -10,7 +10,7 @@ struct TeleprompterScriptsSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            BrandList {
                 ForEach(model.docs) { doc in
                     Button {
                         model.selectedId = doc.id
@@ -26,9 +26,9 @@ struct TeleprompterScriptsSheet: View {
             .navigationTitle("Scripts")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
+                BarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
                 if model.canEdit {
-                    ToolbarItem(placement: .primaryAction) {
+                    BarItem(placement: .primaryAction) {
                         Button {
                             dismiss()
                             onNew()
@@ -43,8 +43,8 @@ struct TeleprompterScriptsSheet: View {
         let key = TeleprompterScript.showDateKey(doc.showDate)
         return HStack(spacing: 12) {
             VStack(spacing: 2) {
-                Text(key.map { CalendarDates.weekdayShort($0).uppercased() } ?? "—")
-                    .font(.lexend(11, .medium, relativeTo: .caption2)).tracking(1.2).foregroundStyle(Brand.muted)
+                Text(key.map { CalendarDates.weekdayShort($0) } ?? "—")
+                    .font(.lexend(11, .medium, relativeTo: .caption2)).foregroundStyle(Brand.muted)
                 Text(key.map { String($0.dropFirst(5)).replacingOccurrences(of: "-", with: "/") } ?? "")
                     .font(.mono(13)).foregroundStyle(Brand.foreground)
             }
@@ -95,14 +95,14 @@ struct TeleprompterSectionEditor: View {
                     .font(.small)
                     .foregroundStyle(Brand.muted)
             }
-            .padding(Brand.gutter)
+            .screenPadding()
             .brandBackground()
             .navigationTitle(draft.id == nil ? "New section" : "Edit \(draft.label)")
             .navigationBarTitleDisplayMode(.inline)
             .interactiveDismissDisabled(model.working)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                BarItem(placement: .confirmationAction) {
                     if model.working {
                         ProgressView()
                     } else {

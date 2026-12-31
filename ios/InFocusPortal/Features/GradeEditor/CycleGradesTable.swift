@@ -16,9 +16,8 @@ struct CycleGradesTable: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 0) {
                     ForEach(Self.columns, id: \.0) { title, width in
-                        Text(title.uppercased())
+                        Text(title)
                             .font(.lexend(11, .medium, relativeTo: .caption2))
-                            .tracking(1.2)
                             .foregroundStyle(Brand.muted)
                             .frame(width: width, alignment: .leading)
                     }

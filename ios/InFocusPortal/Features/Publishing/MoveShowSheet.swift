@@ -10,7 +10,7 @@ struct MoveShowSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            BrandList {
                 Section {
                     ForEach(model.moveChoices) { show in
                         row(show)
@@ -25,7 +25,7 @@ struct MoveShowSheet: View {
             .navigationTitle("Move \(package.title)")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             }
             .disabled(model.busyRowId == package.id)
         }

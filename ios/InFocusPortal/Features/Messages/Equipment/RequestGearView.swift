@@ -8,7 +8,7 @@ struct RequestGearView: View {
 
     var body: some View {
         LoadableView(model.available, retry: { Task { await model.loadAvailable() } }) { items in
-            List {
+            BrandList {
                 if items.isEmpty {
                     EmptyStateView(title: "Everything's out", message: "No gear is free right now. Check back later.")
                         .listRowBackground(Color.clear)
@@ -39,7 +39,7 @@ struct RequestGearView: View {
                 if !model.selected.isEmpty {
                     Button("Request \(model.selected.count) item\(model.selected.count == 1 ? "" : "s")") { reviewing = true }
                         .buttonStyle(.brandPrimary)
-                        .padding(Brand.gutter)
+                        .screenPadding()
                         .background(Brand.background)
                 }
             }
@@ -71,7 +71,7 @@ private struct GearRequestForm: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 Section {
                     ForEach(model.selectedGear) { item in
                         HStack {
@@ -99,8 +99,8 @@ private struct GearRequestForm: View {
             .navigationTitle("Request gear")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                BarItem(placement: .confirmationAction) {
                     if model.busy == "request" {
                         ProgressView()
                     } else {

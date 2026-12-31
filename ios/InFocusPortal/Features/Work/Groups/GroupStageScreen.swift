@@ -49,14 +49,14 @@ struct GroupStageScreen: View {
                     LoadableView(group, retry: { Task { await load() } }) { row in page(row) }
                 }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .refreshable { await load() }
         .brandBackground()
         .navigationTitle(stage.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
+            BarItem(placement: .primaryAction) {
                 Menu {
                     if canAct { Button("Group notes", systemImage: "note.text") { editingNotes = true } }
                     Button("Open on the Portal", systemImage: "safari") { router.openPortal("groups/\(rowId)/\(webSlug)", title: stage.title) }
@@ -94,7 +94,7 @@ struct GroupStageScreen: View {
 
     private func page(_ row: GroupRow) -> some View {
         VStack(alignment: .leading, spacing: 20) {
-            Nameplate(eyebrow: "Cycle \(cycle.map { String(format: "%02d", $0) } ?? "—") · \(stage.title)",
+            Nameplate(eyebrow: "Cycle \(cycle.map { String($0) } ?? "—") · \(stage.title)",
                       title: row.topic, subtitle: peopleLine(row))
             GroupStageBar(row: row, selected: stage) { next in
                 guard next != stage else { return }
@@ -390,14 +390,10 @@ struct GroupStageBar: View {
                         HStack(spacing: 6) {
                             Image(systemName: done ? "checkmark.circle.fill" : stage == current ? "circle.inset.filled" : "circle")
                                 .font(.system(size: 13))
-                                .foregroundStyle(stage == selected ? Brand.onBrand : done || stage == current ? Brand.green : Brand.muted)
+                                .foregroundStyle(stage == selected ? Brand.onPrimary : done || stage == current ? Brand.green : Brand.muted)
                             Text(stage.title).font(.lexend(14, .medium))
                         }
-                        .foregroundStyle(stage == selected ? Brand.onBrand : Brand.secondary)
-                        .padding(.horizontal, 12)
-                        .frame(minHeight: 44)
-                        .background(stage == selected ? Brand.fill : Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius))
-                        .overlay(RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(stage == selected ? .clear : Brand.line))
+                        .chipSurface(selected: stage == selected)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(stage.title)
@@ -427,7 +423,7 @@ private struct ProofSheet: View {
                 .brandBackground()
                 .navigationTitle("Proof \(proof.slot)")
                 .navigationBarTitleDisplayMode(.inline)
-                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
+                .toolbar { BarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
         }
     }
 }

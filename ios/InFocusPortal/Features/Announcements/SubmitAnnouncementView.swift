@@ -14,11 +14,13 @@ struct SubmitAnnouncementView: View {
     @FocusState private var announcementFocused: Bool
 
     var body: some View {
-        Form {
+        BrandForm {
             Section {
                 Nameplate(eyebrow: "InFocus · Schoology", title: "Submit an announcement",
                           subtitle: "InFocus reviews every request.")
-                    .listRowInsets(EdgeInsets())
+                    .listRowInsets(EdgeInsets(top: 12, leading: 4, bottom: 4, trailing: 4))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
             }
             if submitted { success } else { form }
         }

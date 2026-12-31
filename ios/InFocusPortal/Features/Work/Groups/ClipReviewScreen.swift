@@ -37,13 +37,13 @@ struct ClipReviewScreen: View {
                                          composerHint: "Posting a note asks the group for changes. Students are emailed.",
                                          onPosted: onPosted)
                 }
-                .padding(Brand.gutter)
+                .screenPadding()
             }
             .brandBackground()
             .navigationTitle(clip.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
+                BarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
             }
         }
         .onAppear {

@@ -130,11 +130,11 @@ private let boardJSON = """
 "generatedAt":"2026-10-15T15:42:00.000Z","cycleNumber":3,"cycleFocus":"Sports",
 "gates":[{"key":"pitching","label":"Pitching","dateLabel":"Sep 30"},{"key":"final-cut","label":"Final Cut","dateLabel":null}],
 "lanes":[{"id":"r1","place":1,"topic":"Robotics","detail":"Abby · Otto · AP Sage","extension":true,"extensionDays":10,
-  "statusLabel":"V2 Needs Revisions","tone":"warn","packageOfCycle":false,"doneCount":1,"dots":["done","current"],
+  "statusLabel":"V2 needs revisions","tone":"warn","packageOfCycle":false,"doneCount":1,"dots":["done","current"],
   "segments":["done","current"]}],
 "livestreams":[{"id":"l1","dateKey":"2026-10-16","dayLabel":"Fri, Oct 16","timeLabel":"6:00 PM","started":false,
   "title":"Fall concert","where":"Theater","crew":"Crew open","openLabel":"3 open","tone":"open","availability":"Public"}],
-"days":[{"date":"2026-10-15","weekday":"THU","dayNum":"15","kind":"SHOW","kindLabel":"Show",
+"days":[{"date":"2026-10-15","weekday":"Thu","dayNum":"15","kind":"SHOW","kindLabel":"Show",
   "lines":["Anchors  Abby · Otto","Spirit day  fun"]},
   {"date":"2026-10-16","weekday":"FRI","dayNum":"16","kind":"HOLIDAY","kindLabel":"Teacher work day","lines":[]}]}}
 """
@@ -172,12 +172,12 @@ final class ClassBoardTests: XCTestCase {
         XCTAssertEqual(ClassBoardFormat.laneTone("something-new"), .neutral)
         XCTAssertEqual(ClassBoardFormat.capacityTone("full"), .neutral)
         XCTAssertEqual(ClassBoardFormat.capacityTone("one"), .warning)
-        XCTAssertEqual(ClassBoardFormat.extensionLabel(10), "10 Day Extension")
+        XCTAssertEqual(ClassBoardFormat.extensionLabel(10), "10-day extension")
         XCTAssertEqual(ClassBoardFormat.extensionLabel(0), "Extension")
         XCTAssertEqual(ClassBoardFormat.gateShortLabel(.init(key: "initial-stage-2", label: "Initial Cut 2", dateLabel: nil)), "Init 2")
         XCTAssertEqual(ClassBoardFormat.gateShortLabel(.init(key: "new", label: "New gate", dateLabel: nil)), "New gate")
         XCTAssertEqual(ClassBoardFormat.shortDate("2026-10-17"), "Oct 17")
-        XCTAssertEqual(ClassBoardFormat.weekdayAndDay("2026-10-15").weekday, "THU")
+        XCTAssertEqual(ClassBoardFormat.weekdayAndDay("2026-10-15").weekday, "Thu")
     }
 
     func testDayTagsAndRoleLines() throws {

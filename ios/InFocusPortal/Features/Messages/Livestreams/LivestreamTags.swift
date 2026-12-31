@@ -57,14 +57,13 @@ struct EventDateBlock: View {
 
     var body: some View {
         VStack(spacing: 2) {
-            Text(date.formatted(.dateTime.weekday(.abbreviated).locale(Locale(identifier: "en_US")).timeZone(FeatureDates.timeZone)).uppercased())
+            Text(date.formatted(.dateTime.weekday(.abbreviated).locale(Locale(identifier: "en_US")).timeZone(FeatureDates.timeZone)))
                 .font(.lexend(11, .medium, relativeTo: .caption2))
-                .tracking(1.2)
                 .foregroundStyle(Brand.green)
             Text(date.formatted(.dateTime.day().timeZone(FeatureDates.timeZone)))
-                .font(.mono(22, .medium))
+                .font(.lexend(22, .semibold))
                 .foregroundStyle(Brand.foreground)
-            Text(date.formatted(.dateTime.month(.abbreviated).locale(Locale(identifier: "en_US")).timeZone(FeatureDates.timeZone)).uppercased())
+            Text(date.formatted(.dateTime.month(.abbreviated).locale(Locale(identifier: "en_US")).timeZone(FeatureDates.timeZone)))
                 .font(.lexend(10, .medium, relativeTo: .caption2))
                 .foregroundStyle(Brand.muted)
         }

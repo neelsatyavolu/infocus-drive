@@ -140,12 +140,11 @@ struct ShowProducerPanel: View {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                 ForEach(show.roles, id: \.self) { role in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(role.uppercased()).font(.lexend(10, .medium, relativeTo: .caption2)).tracking(1.2).foregroundStyle(Brand.muted)
+                        Text(role).font(.lexend(10, .medium, relativeTo: .caption2)).foregroundStyle(Brand.muted)
                         Text(show.assignments[role].flatMap { $0.isEmpty ? nil : $0 } ?? "—").font(.lexend(15, .medium, relativeTo: .body))
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(10)
-                    .overlay(RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(Brand.line))
                     .accessibilityElement(children: .combine)
                 }
             }

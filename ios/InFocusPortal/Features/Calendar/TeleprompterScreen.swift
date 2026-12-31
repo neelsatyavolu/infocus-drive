@@ -67,7 +67,7 @@ struct TeleprompterScreen: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .primaryAction) {
+        BarItem(placement: .primaryAction) {
             Button { showScripts = true } label: { Label("Scripts", systemImage: "list.bullet.rectangle") }
                 .disabled(model?.payload == nil)
         }
@@ -105,7 +105,7 @@ struct TeleprompterScreen: View {
                                    actionTitle: model.canEdit ? "New script" : nil) { titleText = ""; titlePrompt = .new }
                 }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .refreshable { await model.load() }
     }

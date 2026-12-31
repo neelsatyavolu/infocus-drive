@@ -20,7 +20,7 @@ struct InboxRow: View {
                     if let updatedAt = chat.updatedAt {
                         Text(FeatureDates.inbox(updatedAt))
                             .font(.small)
-                            .foregroundStyle(chat.unreadCount > 0 ? Brand.green : Brand.muted)
+                            .foregroundStyle(Brand.muted)
                     }
                 }
                 Text(chat.subtitle)
@@ -42,8 +42,7 @@ struct InboxRow: View {
             }
         }
         .padding(12)
-        .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius))
-        .overlay(RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(Brand.line))
+        .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.cardRadius))
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
@@ -63,16 +62,16 @@ struct InboxRow: View {
     }
 }
 
-/// Unread count: InFocus Green with Soft White, label style.
+/// Unread count: the main button's color.
 struct UnreadCount: View {
     let count: Int
 
     var body: some View {
         Text(count > 99 ? "99+" : "\(count)")
             .font(.mono(12, .medium))
-            .foregroundStyle(Brand.onBrand)
+            .foregroundStyle(Brand.onPrimary)
             .padding(.horizontal, 7)
             .frame(minWidth: 22, minHeight: 22)
-            .background(Brand.fill, in: RoundedRectangle(cornerRadius: Brand.tagRadius))
+            .background(Brand.primary, in: Capsule())
     }
 }

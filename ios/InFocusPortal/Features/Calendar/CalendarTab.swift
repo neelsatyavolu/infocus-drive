@@ -29,7 +29,7 @@ struct CalendarTab: View {
                     }
                 }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .brandBackground()
         .navigationTitle("Calendar")
@@ -155,10 +155,10 @@ private struct QuickLink: View {
                 if badge > 0 {
                     Text("\(badge)")
                         .font(.mono(13, .medium))
-                        .foregroundStyle(Brand.onBrand)
+                        .foregroundStyle(Brand.onPrimary)
                         .padding(.horizontal, 8)
                         .frame(minWidth: 24, minHeight: 24)
-                        .background(Brand.fill, in: RoundedRectangle(cornerRadius: Brand.tagRadius))
+                        .background(Brand.primary, in: RoundedRectangle(cornerRadius: Brand.tagRadius))
                         .accessibilityLabel("\(badge) unread")
                 }
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Brand.muted)

@@ -40,7 +40,7 @@ struct GradeStatusTag: View {
     }
 }
 
-/// "PITCH 5 · POC 5 · A/B 4 · IC —": released check-ins, N/A when not released yet.
+/// "Pitch 5 · PoC 5 · A/B 4 · Initial —": released check-ins, N/A when not released yet.
 struct CheckInStrip: View {
     let scores: CheckInScores?
 
@@ -50,7 +50,6 @@ struct CheckInStrip: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(shortLabel(stage))
                         .font(.lexend(10, .medium, relativeTo: .caption2))
-                        .tracking(1)
                         .foregroundStyle(Brand.muted)
                     Text(value(stage))
                         .font(.mono(13, .medium))
@@ -70,10 +69,10 @@ struct CheckInStrip: View {
 
     private func shortLabel(_ stage: CheckInStage) -> String {
         switch stage {
-        case .pitching: "PITCH"
-        case .proofOfContact: "POC"
+        case .pitching: "Pitch"
+        case .proofOfContact: "PoC"
         case .aRollBRoll: "A/B"
-        case .initialCut: "IC"
+        case .initialCut: "Initial"
         }
     }
 }

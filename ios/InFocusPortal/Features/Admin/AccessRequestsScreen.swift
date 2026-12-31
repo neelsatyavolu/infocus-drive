@@ -28,7 +28,7 @@ struct AccessRequestsScreen: View {
         .navigationTitle("Access requests")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            BarItem(placement: .topBarTrailing) {
                 Button("Approve all") { confirmingAll = true }
                     .disabled((state.value?.filter(\.isPending).count ?? 0) == 0 || busyId != nil)
             }
@@ -53,7 +53,7 @@ struct AccessRequestsScreen: View {
     private func list(_ requests: [AccessRequest]) -> some View {
         let pending = requests.filter(\.isPending)
         let decided = requests.filter { !$0.isPending }
-        return List {
+        return BrandList {
             if let notice {
                 Text(notice).font(.small).foregroundStyle(Brand.green)
             }

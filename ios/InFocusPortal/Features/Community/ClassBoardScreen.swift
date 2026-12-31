@@ -39,7 +39,7 @@ private struct ClassBoardContent: View {
                         rail(board)
                     }
                 }
-                .padding(Brand.gutter)
+                .screenPadding()
             }
         }
         .brandBackground()
@@ -47,7 +47,7 @@ private struct ClassBoardContent: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if isProducer {
-                ToolbarItem(placement: .topBarTrailing) {
+                BarItem(placement: .topBarTrailing) {
                     Button { showingSettings = true } label: {
                         Label("Board settings", systemImage: "slider.horizontal.3")
                     }
@@ -81,7 +81,7 @@ private struct ClassBoardHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Nameplate(eyebrow: "Class Board",
+            Nameplate(eyebrow: "",
                       title: "Cycle \(board.cycleNumber)",
                       subtitle: ([board.cycleFocus, "\(board.lanes.count) \(board.lanes.count == 1 ? "package" : "packages")"]
                           .filter { !$0.isEmpty }.joined(separator: " · "))) {
@@ -90,7 +90,7 @@ private struct ClassBoardHeader: View {
                     if stale {
                         StatusTag(text: "Not updated since \(ClassBoardFormat.time(board.generatedAt))", tone: .warning)
                     } else {
-                        Text("Updated \(ClassBoardFormat.time(board.generatedAt))").font(.mono(12)).foregroundStyle(Brand.muted)
+                        Text("Updated \(ClassBoardFormat.time(board.generatedAt))").font(.small).foregroundStyle(Brand.muted)
                     }
                 }
             }

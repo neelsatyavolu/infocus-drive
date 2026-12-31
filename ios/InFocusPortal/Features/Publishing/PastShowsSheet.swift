@@ -25,7 +25,7 @@ struct PastShowsSheet: View {
             .navigationTitle("Past shows")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                BarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
             .sheet(item: $moving) { MoveShowSheet(package: $0, model: model, service: service) }
             .confirmationDialog("Remove from the queue?", isPresented: Binding(
@@ -53,7 +53,7 @@ struct PastShowsSheet: View {
                     }
                 }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
     }
 

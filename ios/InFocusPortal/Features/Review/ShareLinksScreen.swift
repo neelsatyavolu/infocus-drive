@@ -18,7 +18,7 @@ struct ShareLinksScreen: View {
     private var api: ReviewAPI { .resolve(client) }
 
     var body: some View {
-        List {
+        BrandList {
             createSection
             Section("Links") {
                 LoadableView(state, retry: { Task { await load() } }) { links in
@@ -57,7 +57,7 @@ struct ShareLinksScreen: View {
             Button {
                 Task { await create() }
             } label: {
-                if busy { ProgressView().tint(Brand.onBrand) } else { Text("Create link") }
+                if busy { ProgressView().tint(Brand.onPrimary) } else { Text("Create link") }
             }
             .buttonStyle(.brandPrimary)
             .disabled(busy || !passcodeOK)
@@ -87,7 +87,7 @@ struct ShareLinksScreen: View {
                     StatusTag(text: "Expired", tone: .warning)
                 }
                 Spacer()
-                Text(link.createdAt, format: .dateTime.month(.abbreviated).day()).font(.mono(12)).foregroundStyle(Brand.muted)
+                Text(link.createdAt, format: .dateTime.month(.abbreviated).day()).font(.small).foregroundStyle(Brand.muted)
             }
             if let expiresAt = link.expiresAt {
                 Text("Expires \(expiresAt.formatted(.dateTime.month(.abbreviated).day().hour().minute()))")

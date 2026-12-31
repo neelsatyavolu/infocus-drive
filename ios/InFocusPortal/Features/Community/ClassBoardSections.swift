@@ -68,10 +68,10 @@ private struct GateHeader: View {
         HStack(alignment: .top, spacing: 2) {
             ForEach(gates) { gate in
                 VStack(spacing: 2) {
-                    Text(ClassBoardFormat.gateShortLabel(gate).uppercased())
+                    Text(ClassBoardFormat.gateShortLabel(gate))
                         .font(.lexend(10, .medium, relativeTo: .caption2))
                         .foregroundStyle(Brand.foreground)
-                    Text(gate.dateLabel ?? "—").font(.mono(10)).foregroundStyle(Brand.muted)
+                    Text(gate.dateLabel ?? "—").font(.lexend(10, relativeTo: .caption2)).foregroundStyle(Brand.muted)
                 }
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -115,7 +115,7 @@ private struct LaneRow: View {
             RaceTrack(lane: lane, count: max(gates.count, lane.dots.count))
         }
         .padding(16)
-        .background(lane.packageOfCycle ? Brand.greenTint : Color.clear)
+        .background(lane.packageOfCycle ? Brand.raised : Color.clear)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Place \(lane.place). \(lane.topic). \(lane.detail). \(lane.statusLabel)."
                             + (lane.extension ? " \(ClassBoardFormat.extensionLabel(lane.extensionDays))." : "")
@@ -200,7 +200,7 @@ struct ClassBoardDueNext: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(deadline.label).font(.lexend(15, .semibold, relativeTo: .subheadline))
                                 .foregroundStyle(Brand.foreground)
-                            (Text(ClassBoardFormat.shortDate(deadline.dateKey)).font(.mono(12))
+                            (Text(ClassBoardFormat.shortDate(deadline.dateKey)).font(.small)
                              + Text(" · Cycle \(deadline.cycleNumber)").font(.small))
                                 .foregroundStyle(Brand.muted)
                         }
@@ -299,8 +299,8 @@ private struct DayRow: View {
         let tag = ClassBoardFormat.dayTag(day)
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(day.weekday).font(.mono(11)).foregroundStyle(isToday ? Brand.green : Brand.muted)
-                Text(day.dayNum).font(.mono(15, .medium)).foregroundStyle(day.isHoliday ? Brand.muted : Brand.foreground)
+                Text(day.weekday).font(.lexend(11, relativeTo: .caption2)).foregroundStyle(isToday ? Brand.green : Brand.muted)
+                Text(day.dayNum).font(.lexend(15, .medium)).foregroundStyle(day.isHoliday ? Brand.muted : Brand.foreground)
             }
             .frame(width: 60, alignment: .leading)
             VStack(alignment: .leading, spacing: 6) {
@@ -324,7 +324,7 @@ private struct DayRow: View {
         let parts = ClassBoardFormat.splitRoleLine(line)
         let value = Text(parts.value).font(.small).foregroundColor(day.isHoliday ? Brand.muted : Brand.foreground)
         guard let role = parts.role else { return value }
-        return Text(role.uppercased()).font(.lexend(10, .medium, relativeTo: .caption2)).foregroundColor(Brand.muted)
+        return Text(role).font(.lexend(10, .medium, relativeTo: .caption2)).foregroundColor(Brand.muted)
             + Text("  ") + value
     }
 }

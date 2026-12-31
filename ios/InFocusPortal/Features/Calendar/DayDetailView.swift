@@ -19,7 +19,7 @@ struct DayDetailView: View {
                     }
                 }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .brandBackground()
         .navigationTitle(CalendarDates.weekdayShort(date) + " " + CalendarDates.dayNumber(date))
@@ -28,7 +28,7 @@ struct DayDetailView: View {
         .task { await load(force: false) }
         .toolbar {
             if store.canEdit(monthKey), store.day(date) != nil {
-                ToolbarItem(placement: .primaryAction) {
+                BarItem(placement: .primaryAction) {
                     Button("Edit") { editing = true }
                 }
             }

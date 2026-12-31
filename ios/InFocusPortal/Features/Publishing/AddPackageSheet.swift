@@ -14,7 +14,7 @@ struct AddPackageSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            BrandList {
                 customSection
                 candidatesSection
             }
@@ -24,7 +24,7 @@ struct AddPackageSheet: View {
             .navigationTitle("Add to the queue")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                BarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
             .interactiveDismissDisabled(uploader.isBusy)
             .publishingAlerts(model)

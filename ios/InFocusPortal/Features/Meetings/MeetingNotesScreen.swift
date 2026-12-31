@@ -34,7 +34,7 @@ struct MeetingNotesScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if state.value?.canEditInvitees == true {
-                ToolbarItem(placement: .topBarTrailing) {
+                BarItem(placement: .topBarTrailing) {
                     Button("Invited") { editingInvitees = true }
                         .accessibilityLabel("Edit invited people")
                 }
@@ -57,7 +57,7 @@ struct MeetingNotesScreen: View {
     private func content(_ meeting: MeetingDetail) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Nameplate(eyebrow: "Meeting notes", title: meeting.title,
+                Nameplate(eyebrow: "", title: meeting.title,
                           subtitle: "\(MeetingDates.dayAndTime(meeting.startsAt)) · \(meeting.durationLabel) · \(meeting.participantCount) attended")
                 tags(meeting)
                 if meeting.isLive {
@@ -70,7 +70,7 @@ struct MeetingNotesScreen: View {
                 details(meeting)
                 if !meeting.invitees.isEmpty || meeting.canEditInvitees { invited(meeting) }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .refreshable { await load() }
     }
@@ -133,10 +133,10 @@ struct MeetingNotesScreen: View {
         VStack(alignment: .leading, spacing: 8) {
             SectionHeader(title: "Details")
             LabeledContent("Started") {
-                Text(meeting.startedAt.map(MeetingDates.clock) ?? "—").font(.mono(14))
+                Text(meeting.startedAt.map(MeetingDates.clock) ?? "—").font(.lexend(14, relativeTo: .subheadline))
             }
             LabeledContent("Ended") {
-                Text(meeting.endedAt.map(MeetingDates.clock) ?? "—").font(.mono(14))
+                Text(meeting.endedAt.map(MeetingDates.clock) ?? "—").font(.lexend(14, relativeTo: .subheadline))
             }
             Text("Times are Pacific.").font(.small).foregroundStyle(Brand.muted)
         }
@@ -242,7 +242,7 @@ private struct InviteesSheet: View {
     var body: some View {
         NavigationStack {
             LoadableView(people, retry: { Task { await load() } }) { people in
-                List {
+                BrandList {
                     Section {
                         ForEach(filtered(people)) { person in
                             Button { toggle(person.id) } label: {
@@ -272,8 +272,8 @@ private struct InviteesSheet: View {
             .navigationTitle("Invited people")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                BarItem(placement: .confirmationAction) {
                     if saving { ProgressView() } else {
                         Button("Save") { Task { await save() } }.disabled(people.value == nil)
                     }

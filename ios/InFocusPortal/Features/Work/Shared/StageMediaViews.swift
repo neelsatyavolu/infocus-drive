@@ -109,7 +109,7 @@ struct StagePlayerScreen: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
+                BarItem(placement: .cancellationAction) {
                     Button("Done") { dismiss() }
                 }
             }

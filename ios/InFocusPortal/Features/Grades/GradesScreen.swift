@@ -59,7 +59,7 @@ struct GradesScreen: View {
                     }
                 }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .refreshable { await load() }
         .task { if state.value == nil { await load() } }

@@ -20,7 +20,7 @@ struct SettingsScreen: View {
 
     var body: some View {
         @Bindable var preferences = preferences
-        List {
+        BrandList {
             if session.user != nil {
                 ViewAsBanner(status: $viewAs) // only while View as is on: the way back to your own account
                 ProfileSection()
@@ -31,8 +31,10 @@ struct SettingsScreen: View {
                 NavigationLink("Email notifications") { EmailNotificationsScreen() }
             } header: {
                 Text("Notifications")
+                    .font(.lexend(15, .medium))
             } footer: {
                 Text("You get a notification for every email the Portal sends you. Email notifications sets which emails you get.")
+                    .font(.small)
             }
             if session.user?.sampleOnly == false {
                 AccessPinsSection(pins: $pins)
@@ -42,8 +44,10 @@ struct SettingsScreen: View {
                 NavigationLink("Blocked people") { BlockedPeopleScreen() }
             } header: {
                 Text("Messages")
+                    .font(.lexend(15, .medium))
             } footer: {
                 Text("Report a message from its menu (press and hold). Reports go to the InFocus adviser and executive producers.")
+                    .font(.small)
             }
             Section("Appearance") {
                 Picker("Appearance", selection: $preferences.appearance) {
@@ -70,6 +74,7 @@ struct SettingsScreen: View {
                     .frame(maxWidth: .infinity)
             } footer: {
                 Text("InFocus Portal accounts are created and managed by the InFocus class. The adviser deletes an account and its data when you ask.")
+                    .font(.small)
             }
         }
         .font(.bodyText)

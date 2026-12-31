@@ -77,4 +77,4 @@ None for every content question. Unrestricted web access: No (other sites open i
 
 ## TestFlight "What to test"
 
-> Sign in with your school account (or an email code), allow notifications, then: open a group's stage and leave a comment, upload a clip from your camera roll, download a file, pull down to refresh, turn on Airplane Mode to see the offline screen, and sign out from the Portal's menu. Ask someone to approve your pitch and check that the notification opens that page.
+> The whole app has a new design. Look through every tab in light and dark, and tell us about anything cut off, misaligned or hard to read. Also: sign in with your school account (or an email code), allow notifications, open a group's stage and leave a comment, upload a clip from your camera roll, download a file, pull down to refresh, turn on Airplane Mode to see the offline screen, and sign out from the Portal's menu. Ask someone to approve your pitch and check that the notification opens that page.

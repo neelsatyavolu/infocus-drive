@@ -51,7 +51,7 @@ struct PersonPickerSheet: View {
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             }
         }
     }

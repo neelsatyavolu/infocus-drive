@@ -1,27 +1,21 @@
 import UIKit
 
-/// Lexend in the system bars and lists (the bars themselves stay system glass).
+/// Lexend in the system bars and controls.
 @MainActor
 enum SystemAppearance {
     static func apply() {
-        let bar = UINavigationBar.appearance()
+        // Opaque and the page's color: no glass, no line.
+        let bar = UINavigationBarAppearance()
+        bar.configureWithOpaqueBackground()
+        bar.backgroundColor = Brand.uiBackground
+        bar.shadowColor = .clear
         bar.titleTextAttributes = [.font: lexend(17, .semibold), .foregroundColor: Brand.uiText]
-        bar.largeTitleTextAttributes = [.font: lexend(32, .semibold), .foregroundColor: Brand.uiText]
+        bar.largeTitleTextAttributes = [.font: lexend(28, .semibold), .foregroundColor: Brand.uiText]
+        UINavigationBar.appearance().standardAppearance = bar
+        UINavigationBar.appearance().compactAppearance = bar
+        UINavigationBar.appearance().scrollEdgeAppearance = bar
 
-        let tab = UITabBarAppearance()
-        tab.configureWithDefaultBackground()
-        // Like the Portal's phone tab bar: muted items, the selected one in green.
-        let muted = UIColor.dynamic(dark: UIColor(hex: 0xA3ABA6), light: UIColor(hex: 0x535A55))
-        for item in [tab.stackedLayoutAppearance, tab.inlineLayoutAppearance, tab.compactInlineLayoutAppearance] {
-            item.normal.iconColor = muted
-            item.normal.titleTextAttributes = [.font: lexend(11, .medium), .foregroundColor: muted]
-            item.selected.iconColor = Brand.uiGreen
-            item.selected.titleTextAttributes = [.font: lexend(11, .medium), .foregroundColor: Brand.uiGreen]
-        }
-        UITabBar.appearance().standardAppearance = tab
-        UITabBar.appearance().scrollEdgeAppearance = tab
-
-        UISegmentedControl.appearance().setTitleTextAttributes([.font: lexend(13, .medium)], for: .normal)
+        UISegmentedControl.appearance().setTitleTextAttributes([.font: lexend(12, .medium)], for: .normal)
     }
 
     /// The bundled variable Lexend at a weight.

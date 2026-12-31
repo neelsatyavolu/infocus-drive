@@ -21,7 +21,7 @@ struct FinalCutDetailsSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 Section {
                     Text(mode == .upload
                          ? "The headline becomes the package title in the Publishing Queue and on YouTube. The toss is what an anchor reads right before your package airs."
@@ -49,8 +49,8 @@ struct FinalCutDetailsSheet: View {
             .navigationTitle(mode == .upload ? "Headline and toss" : "Toss for the anchors")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                BarItem(placement: .confirmationAction) {
                     Button(saving ? "Saving…" : mode == .upload ? "Continue" : "Save") {
                         done(FinalCutDetails(headline: headline.trimmingCharacters(in: .whitespacesAndNewlines),
                                              toss: toss.trimmingCharacters(in: .whitespacesAndNewlines)))

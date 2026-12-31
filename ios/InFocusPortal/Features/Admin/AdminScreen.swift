@@ -32,11 +32,12 @@ struct AdminScreen: View {
     }
 
     private func content(_ overview: AdminOverview) -> some View {
-        List {
+        BrandList {
             Section {
-                Nameplate(eyebrow: "Admin", title: "Dashboard",
+                Nameplate(eyebrow: "", title: "Dashboard",
                           subtitle: overview.access.permissions.canManagePlatformRoles ? "Super admin" : "Executive producer")
-                    .listRowInsets(EdgeInsets())
+                    .listRowInsets(EdgeInsets(top: 12, leading: 4, bottom: 4, trailing: 4))
+                    .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
                 if let stats = overview.stats {
                     TotalsGrid(stats: stats)
@@ -50,7 +51,7 @@ struct AdminScreen: View {
                 }
                 .badge(overview.pendingRequests)
                 NavigationLink(value: Route.admin(.people)) { Label("People", systemImage: "person.2") }
-                NavigationLink(value: Route.admin(.producerTeam)) { Label("Producer team", systemImage: "person.3.sequence") }
+                NavigationLink(value: Route.admin(.producerTeam)) { Label("Producer team", systemImage: "person.2.crop.square.stack") }
             }
             Section {
                 if let settings = overview.settings {

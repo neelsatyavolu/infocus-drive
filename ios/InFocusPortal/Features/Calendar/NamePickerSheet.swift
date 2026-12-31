@@ -15,7 +15,7 @@ struct NamePickerSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            BrandList {
                 if allowsNobody && query.isEmpty && !current.isEmpty {
                     Button(role: .destructive) { pick("") } label: {
                         Label("Nobody", systemImage: "person.crop.circle.badge.xmark")
@@ -35,7 +35,7 @@ struct NamePickerSheet: View {
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             }
         }
     }

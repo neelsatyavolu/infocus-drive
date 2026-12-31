@@ -17,10 +17,11 @@ struct AnnouncementsView: View {
                     content(channel)
                 }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .brandBackground()
         .navigationTitle("Announcements")
+        .quietBarTitle()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar }
         .refreshable { await feed.load(api: api, force: true) }
@@ -65,7 +66,7 @@ struct AnnouncementsView: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         if session.user?.isProducer == true {
-            ToolbarItem(placement: .primaryAction) {
+            BarItem(placement: .primaryAction) {
                 Menu {
                     NavigationLink(value: Route.announcements(.submitted)) {
                         Label("Submitted announcements", systemImage: "tray.full")

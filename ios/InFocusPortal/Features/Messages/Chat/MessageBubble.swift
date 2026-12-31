@@ -21,15 +21,12 @@ struct MessageBubble: View {
                 }
                 Text(Self.linked(text))
                     .font(.bodyText)
-                    .foregroundStyle(isMine ? Brand.onBrand : Brand.foreground)
-                    .tint(isMine ? Brand.onBrand : Brand.green)
+                    .foregroundStyle(isMine ? Brand.onPrimary : Brand.foreground)
+                    .tint(isMine ? Brand.onPrimary : Brand.green)
                     .textSelection(.enabled)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
-                    .background(isMine ? Brand.fill : Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius))
-                    .overlay {
-                        if !isMine { RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(Brand.line) }
-                    }
+                    .background(isMine ? Brand.primary : Brand.card, in: RoundedRectangle(cornerRadius: 16))
                     .opacity(pending == .sending ? 0.6 : 1)
                 footer
             }

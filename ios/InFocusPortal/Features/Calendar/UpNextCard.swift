@@ -10,7 +10,7 @@ struct UpNextCard: View {
     var body: some View {
         if let next = shows.first {
             NavigationLink(value: Route.calendar(.day(date: next.date))) {
-                VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 10) {
                     Nameplate(eyebrow: next.date == today ? "Today's show" : "Next show",
                               // The long date already names the weekday; only "Tomorrow" adds anything.
                               title: CalendarDates.relative(next.date, today: today) == "Tomorrow"
@@ -23,10 +23,9 @@ struct UpNextCard: View {
                             Text(myNext).font(.lexend(15, .medium, relativeTo: .body))
                             Spacer()
                         }
-                        .padding(16)
-                        .background(Brand.greenTint)
                     }
                 }
+                .card()
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

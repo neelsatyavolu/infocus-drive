@@ -5,7 +5,7 @@ struct BlockedPeopleScreen: View {
     @State private var blocks = BlockList.shared
 
     var body: some View {
-        List {
+        BrandList {
             Section {
                 if blocks.people.isEmpty {
                     Text("Nobody. Block someone from a message's menu in Messages.")

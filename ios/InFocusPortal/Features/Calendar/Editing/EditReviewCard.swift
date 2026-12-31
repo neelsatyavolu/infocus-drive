@@ -168,7 +168,6 @@ private struct EditedShowPlayer: View {
                                 }
                                 .padding(.horizontal, 10)
                                 .frame(minHeight: 36)
-                                .overlay(RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(Brand.line))
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel("Jump to \(chapter.title), \(ShowChapter.time(chapter.start))")

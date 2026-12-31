@@ -145,7 +145,7 @@ struct PinMark: View {
             .font(.mono(12, .medium))
             .foregroundStyle(Brand.onBrand)
             .frame(width: 26, height: 26)
-            .background(selected ? Brand.fill : Brand.ink.opacity(0.8), in: RoundedRectangle(cornerRadius: Brand.tagRadius))
+            .background(selected ? Color(hex: 0x0B6E3E) : Brand.ink.opacity(0.8), in: RoundedRectangle(cornerRadius: Brand.tagRadius))
             .overlay(RoundedRectangle(cornerRadius: Brand.tagRadius).strokeBorder(Brand.onBrand, lineWidth: 1.5))
             .accessibilityHidden(true)
     }

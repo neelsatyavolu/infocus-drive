@@ -8,7 +8,7 @@ struct Avatar: View {
 
     var body: some View {
         ZStack {
-            Circle().fill(isGroup ? Brand.greenTint : Brand.raised)
+            Circle().fill(Brand.raised)
             if isGroup {
                 Image(systemName: "person.3.fill")
                     .font(.system(size: size * 0.32, weight: .semibold))

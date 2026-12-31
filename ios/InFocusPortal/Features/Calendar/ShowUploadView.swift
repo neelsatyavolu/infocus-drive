@@ -15,15 +15,15 @@ struct ShowUploadView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Nameplate(eyebrow: "Upload show", title: CalendarDates.long(date), subtitle: subtitle)
+                Nameplate(eyebrow: "", title: CalendarDates.long(date), subtitle: subtitle)
                 if let model { content(model) } else { SkeletonList(rows: 3) }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .brandBackground()
         .navigationTitle("Upload show")
         .navigationBarTitleDisplayMode(.inline)
-        .navigationBarBackButtonHidden(model?.isUploading == true)
+        .holdsBack(model?.isUploading == true)
         .scrollDismissesKeyboard(.interactively)
         .fileImporter(isPresented: $showFiles, allowedContentTypes: [.movie, .video, .audiovisualContent]) { result in
             if case .success(let url) = result { Task { await uploadFromFiles(url) } }

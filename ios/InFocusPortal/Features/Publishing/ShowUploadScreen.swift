@@ -24,7 +24,7 @@ struct ShowUploadScreen: View {
                     }
                     .buttonStyle(.brandSecondary)
                 }
-                .padding(Brand.gutter)
+                .screenPadding()
             }
             .refreshable { await load() }
         }

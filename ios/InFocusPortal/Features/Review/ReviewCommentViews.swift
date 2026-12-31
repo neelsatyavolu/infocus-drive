@@ -45,7 +45,7 @@ struct ReviewComposer: View {
                     }
                 }
             } label: {
-                if busy { ProgressView().tint(Brand.onBrand) } else { Text("Comment") }
+                if busy { ProgressView().tint(Brand.onPrimary) } else { Text("Comment") }
             }
             .buttonStyle(.brandPrimary)
             .disabled(busy || ReviewLogic.cleanComment(text) == nil)

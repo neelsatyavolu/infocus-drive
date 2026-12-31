@@ -69,7 +69,7 @@ struct RosterGroupScreen: View {
                                         delete: { confirmDelete = true })
                 }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .refreshable { await store.load() }
         .confirmationDialog("Delete this group?", isPresented: $confirmDelete, titleVisibility: .visible) {

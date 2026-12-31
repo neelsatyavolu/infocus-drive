@@ -47,7 +47,7 @@ struct PackagesScreen: View {
                     }
                 }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .refreshable { await load() }
         .brandBackground()
@@ -93,7 +93,7 @@ private struct StageRowLink: View {
                     .font(.system(size: 18))
                     .foregroundStyle(unlocked ? Brand.green : Brand.muted)
                     .frame(width: 40, height: 40)
-                    .background(unlocked ? Brand.greenTint : Brand.raised, in: RoundedRectangle(cornerRadius: Brand.radius))
+                    .background(Brand.raised, in: RoundedRectangle(cornerRadius: Brand.radius))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(stage.title).font(.h3).foregroundStyle(unlocked ? Brand.foreground : Brand.muted)

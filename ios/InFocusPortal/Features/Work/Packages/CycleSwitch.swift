@@ -49,7 +49,7 @@ private struct StudentCycleSwitch: ViewModifier {
         content
             .toolbar {
                 if let gates, let choices = gates.cycleChoices, choices.count > 1 {
-                    ToolbarItem(placement: .primaryAction) {
+                    BarItem(placement: .primaryAction) {
                         CycleSwitchMenu(choices: choices, current: gates.cycleNumber, busy: switching, bordered: false) { cycle in
                             Task { await switchCycle(to: cycle) }
                         }

@@ -15,7 +15,7 @@ struct MissingGradesView: View {
     var body: some View {
         LoadableView(state, retry: { Task { await load() } }) { missing in
             VStack(spacing: 0) {
-                Nameplate(eyebrow: "Grade Editor", title: "Missing grades",
+                Nameplate(eyebrow: "", title: "Missing grades",
                           subtitle: subtitle(missing))
                     .padding(.horizontal, Brand.gutter)
                 list(missing)
@@ -30,7 +30,7 @@ struct MissingGradesView: View {
     }
 
     private func list(_ missing: MissingGrades) -> some View {
-            List {
+            BrandList {
                 let visible = missing.missingReport.filter { !excluded.contains($0.userId) && !$0.missing.isEmpty }
                 if visible.isEmpty {
                     EmptyStateView(title: "Nothing missing", message: "Every started cycle is graded and published.")

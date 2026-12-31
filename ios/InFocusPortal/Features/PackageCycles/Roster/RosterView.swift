@@ -18,7 +18,7 @@ struct RosterView: View {
     private func content(_ roster: RosterPayload) -> some View {
         let stats = RosterLogic.stats(roster.rows)
         return VStack(alignment: .leading, spacing: 16) {
-            Nameplate(eyebrow: "Package Cycle", title: "Cycle \(roster.activeCycleNumber)",
+            Nameplate(eyebrow: "", title: "Cycle \(roster.activeCycleNumber)",
                       subtitle: "\(stats.total) groups · \(stats.withMembers) with members · \(stats.withAssigned) assigned")
             RosterCyclePicker(cycles: roster.cycles.map(\.cycleNumber), selected: roster.activeCycleNumber) { number in
                 Task { await store.load(cycle: number) }

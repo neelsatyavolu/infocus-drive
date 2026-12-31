@@ -41,7 +41,7 @@ struct StudentStageScreen: View {
                     }
                 }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .refreshable { await load() }
         .brandBackground()

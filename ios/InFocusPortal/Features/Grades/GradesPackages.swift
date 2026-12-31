@@ -50,7 +50,7 @@ private struct CycleGradeCard: View {
                         .foregroundStyle(done ? Brand.foreground : Brand.muted)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
-                        .background(done ? Brand.greenTint : Brand.raised, in: RoundedRectangle(cornerRadius: Brand.tagRadius))
+                        .background(Brand.raised, in: RoundedRectangle(cornerRadius: Brand.tagRadius))
                         .accessibilityLabel("\(stage.label) check-in \(done ? "done" : "not done")")
                 }
             }

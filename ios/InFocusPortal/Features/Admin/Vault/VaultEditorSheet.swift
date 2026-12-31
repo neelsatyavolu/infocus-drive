@@ -44,7 +44,7 @@ struct VaultEditorSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 Section {
                     TextField("Name", text: $name, prompt: Text("InFocus YouTube"))
                         .onChange(of: name) { _, value in
@@ -129,8 +129,8 @@ struct VaultEditorSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .disabled(busy == "save" || busy == "delete")
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                BarItem(placement: .confirmationAction) {
                     if busy == "save" { ProgressView() } else {
                         Button(editing ? "Save" : "Add") { Task { await save() } }
                             .disabled(busy != nil)
@@ -227,7 +227,7 @@ struct VaultShareSheet: View {
     var body: some View {
         NavigationStack {
             LoadableView(state, retry: { Task { await load() } }) { people in
-                List {
+                BrandList {
                     Section {
                         ForEach(matches(people)) { person in
                             Button {
@@ -257,8 +257,8 @@ struct VaultShareSheet: View {
             .navigationTitle("Share \(entry.name)")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                BarItem(placement: .confirmationAction) {
                     if saving { ProgressView() } else {
                         Button("Save") { Task { await save() } }.disabled(state.value == nil)
                     }

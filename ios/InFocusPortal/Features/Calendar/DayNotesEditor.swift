@@ -196,7 +196,7 @@ struct PackagePickerSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            BrandList {
                 switch state {
                 case .idle:
                     Text("Search by package or project name.").font(.small).foregroundStyle(Brand.muted)
@@ -215,7 +215,7 @@ struct PackagePickerSheet: View {
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Package or project")
             .navigationTitle("Add package")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
+            .toolbar { BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
             .task(id: query) { await search() }
         }
     }

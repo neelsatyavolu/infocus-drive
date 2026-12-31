@@ -50,7 +50,7 @@ enum CommunityStubs {
             gates: gates,
             lanes: [
                 lane(1, "Robotics team heads to state", "Abby · Otto · AP Sage", done: 5, status: "Stage 3 Pending", tone: "review"),
-                lane(2, "The garden behind the gym", "Riley · Quinn · AP Sage", done: 4, status: "V2 Needs Revisions",
+                lane(2, "The garden behind the gym", "Riley · Quinn · AP Sage", done: 4, status: "V2 needs revisions",
                      tone: "warn", extensionDays: 3),
                 lane(3, "Late buses, early bells", "Jordan · Casey · AP Max", done: 3, status: "Not submitted", tone: "neutral")
             ],

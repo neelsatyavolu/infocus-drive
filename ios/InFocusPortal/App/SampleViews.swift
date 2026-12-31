@@ -8,15 +8,13 @@ struct SampleTagToolbar: ViewModifier {
     func body(content: Content) -> some View {
         if isSample {
             content.toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                BarItem(placement: .topBarLeading) {
                     Text("Sample")
-                        .font(.lexend(11, .semibold))
-                        .textCase(.uppercase)
-                        .tracking(1.2)
-                        .foregroundStyle(Brand.green)
+                        .font(.lexend(12, .medium))
+                        .foregroundStyle(Brand.secondary)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
-                        .background(Brand.greenTint, in: RoundedRectangle(cornerRadius: 4))
+                        .background(Brand.raised, in: Capsule())
                         .fixedSize()
                         .accessibilityLabel("Sample app with fictional data")
                 }
@@ -34,10 +32,10 @@ struct SampleNoticeView: View {
     var body: some View {
         Text(text)
             .font(.small)
-            .foregroundStyle(Brand.onBrand)
+            .foregroundStyle(Brand.onPrimary)
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
-            .background(Brand.fill, in: RoundedRectangle(cornerRadius: Brand.radius))
+            .background(Brand.primary, in: RoundedRectangle(cornerRadius: Brand.radius))
             .padding(.horizontal, Brand.gutter)
             .accessibilityAddTraits(.isStaticText)
             .onAppear { UIAccessibility.post(notification: .announcement, argument: text) }

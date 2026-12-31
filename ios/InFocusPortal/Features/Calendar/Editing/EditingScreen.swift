@@ -16,7 +16,7 @@ struct EditingScreen: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Nameplate(eyebrow: "Editing", title: title, subtitle: "Automatic editing")
+                Nameplate(eyebrow: "", title: title, subtitle: "Automatic editing")
                 LoadableView(state: overview, retry: { Task { await loadOverview() } }, placeholder: { SkeletonList(rows: 3) }) { show in
                     showPicker(show)
                     // A new identity per show, so instructions and picks don't carry over to another date.
@@ -24,7 +24,7 @@ struct EditingScreen: View {
                 }
                 portalLinks
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .brandBackground()
         .navigationTitle("Editing")

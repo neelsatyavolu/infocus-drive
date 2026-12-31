@@ -20,7 +20,7 @@ struct SlackPostCard: View {
                 SlackAvatar(name: post.authorName, imageURL: post.authorImageUrl)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(post.authorName).font(.lexend(15, .semibold, relativeTo: .subheadline))
-                    Text(post.timeLabel).font(.mono(12)).foregroundStyle(Brand.muted)
+                    Text(post.timeLabel).font(.small).foregroundStyle(Brand.muted)
                 }
                 Spacer(minLength: 0)
                 if unread { StatusTag(text: "New", tone: .success) }
@@ -44,8 +44,8 @@ struct SlackPostCard: View {
             }
         }
         .card()
-        .overlay(alignment: .leading) {
-            if unread { Rectangle().fill(Brand.fill).frame(width: 4) }
+        .overlay(alignment: .topTrailing) {
+            if unread { Circle().fill(Brand.fill).frame(width: 8, height: 8).padding(10) }
         }
         .quickLookPreview($preview)
         .alert("Couldn't open that file", isPresented: errorShown) {
@@ -95,7 +95,7 @@ private struct AttachmentRow: View {
             Text(file.title).font(.lexend(14, .medium, relativeTo: .subheadline)).lineLimit(1)
             Spacer(minLength: 8)
             if let type = file.prettyType, !type.isEmpty {
-                Text(type.uppercased()).font(.lexend(11, .medium, relativeTo: .caption2)).tracking(1.2)
+                Text(type).font(.lexend(11, .medium, relativeTo: .caption2))
                     .foregroundStyle(Brand.muted)
             }
         }

@@ -98,8 +98,10 @@ struct BirthdaySection: View {
             }
         } header: {
             Text("Birthday")
+                .font(.lexend(15, .medium))
         } footer: {
             Text("Month and day only. It goes on the Master Calendar so nobody's birthday gets missed. On a weekend or a day off, it shows on the class day before.")
+                .font(.small)
         }
         .disabled(profile == nil)
         .onChange(of: [profile?.birthdayMonth, profile?.birthdayDay], initial: true) {

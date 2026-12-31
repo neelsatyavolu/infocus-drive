@@ -25,10 +25,11 @@ struct ManagersScreen: View {
     }
 
     private func content(_ overview: ManagersOverview) -> some View {
-        List {
+        BrandList {
             Section {
-                Nameplate(eyebrow: "Managers", title: "Manager tools", subtitle: overview.summary)
-                    .listRowInsets(EdgeInsets())
+                Nameplate(eyebrow: "", title: "Manager tools", subtitle: overview.summary)
+                    .listRowInsets(EdgeInsets(top: 12, leading: 4, bottom: 4, trailing: 4))
+                    .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
                 RoleTags(overview: overview)
                     .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 0, trailing: 0))
@@ -137,11 +138,12 @@ struct SocialMediaManagersScreen: View {
     private var isProducer: Bool { session.user?.isProducer == true }
 
     var body: some View {
-        List {
+        BrandList {
             Section {
-                Nameplate(eyebrow: "Social media", title: "Instagram Post Maker",
+                Nameplate(eyebrow: "", title: "Instagram Post Maker",
                           subtitle: "On-brand stories from your photos, as PNGs.")
-                    .listRowInsets(EdgeInsets())
+                    .listRowInsets(EdgeInsets(top: 12, leading: 4, bottom: 4, trailing: 4))
+                    .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
                 Button("Open the Post Maker") {
                     router.openPortal("managers/social-media", title: "Instagram Post Maker")
@@ -255,7 +257,7 @@ private struct CandidatePicker: View {
             .navigationTitle("Add a social media manager")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             }
         }
     }

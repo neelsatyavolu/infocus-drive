@@ -2,48 +2,59 @@ import SwiftUI
 import UIKit
 import os
 
-/// InFocus Design System 2026 (DESIGN.md §2, §10, §13; same tokens as the
-/// Portal, the Mac app and the public InFocus app): Ink surfaces in dark,
-/// Mist 20 in light, InFocus Green fills with Soft White text, Green on Dark
-/// for small marks, Record Red only for a LIVE dot, flat, 6px everyday radius.
+/// The InFocus software look (the Portal repo's DESIGN.md §10, same tokens as the website): quiet
+/// planes instead of outlines, black or Soft White main buttons, green only for small marks and
+/// progress, Record Red only for a LIVE dot. No shadows or system glass.
 enum Brand {
-    static let radius: CGFloat = 6
-    static let tagRadius: CGFloat = 4
+    /// Buttons, fields, wells and pictures.
+    static let radius: CGFloat = 8
+    static let cardRadius: CGFloat = 14
+    /// Small marks inside a row (a day number, a step).
+    static let tagRadius: CGFloat = 6
     /// Page gutter on phones.
-    static let gutter: CGFloat = 16
+    static let gutter: CGFloat = 20
 
     // UIKit versions (web view, refresh control, bars).
     // In a season these take the Portal's seasonal colors (`SeasonPalette`, globals.css `:root.thanksgiving`,
     // `:root.christmas`, `:root.halloween`).
-    static let uiFill = UIColor.seasonal(UIColor(hex: 0x0B6E3E), harvest: UIColor(hex: 0xA4471C),
-                                         christmas: UIColor(hex: 0x0A6B3C), halloween: UIColor(hex: 0xB4440A))
     static let uiGreen = UIColor.seasonal(.dynamic(dark: UIColor(hex: 0x2BB36E), light: UIColor(hex: 0x0B6E3E)),
                                           harvest: .dynamic(dark: UIColor(hex: 0xF2A93B), light: UIColor(hex: 0x9A4A10)),
                                           christmas: .dynamic(dark: UIColor(hex: 0x23A05C), light: UIColor(hex: 0x0A6B3C)),
                                           halloween: .dynamic(dark: UIColor(hex: 0xFF7A1A), light: UIColor(hex: 0xB4440A)))
-    static let uiBackground = UIColor.dynamic(dark: UIColor(hex: 0x0F110F), light: UIColor(hex: 0xF4F6F5))
+    static let uiBackground = UIColor.dynamic(dark: UIColor(hex: 0x0F110F), light: UIColor(hex: 0xF4F6F4))
     static let uiText = UIColor.dynamic(dark: UIColor(hex: 0xECEFEA), light: UIColor(hex: 0x0F110F))
 
     // Surfaces
     static let background = Color(uiBackground)
-    static let card = Color.dynamic(dark: 0x1A1D1A, light: 0xFFFFFF)
-    static let raised = Color.dynamic(dark: 0x252925, light: 0xE9EEEB)
-    static let line = Color.dynamic(dark: 0x2B302B, light: 0xD5DCD7)
+    static let card = Color.dynamic(dark: 0x191C19, light: 0xFFFFFF)
+    static let uiCard = UIColor.dynamic(dark: UIColor(hex: 0x191C19), light: UIColor(hex: 0xFFFFFF))
+    /// A well: the fill of quiet buttons, chips and boxes inside a card.
+    static let raised = Color.dynamic(dark: 0x232723, light: 0xEDF0EE)
+    /// The current or pressed item on a well.
+    static let selected = Color.dynamic(dark: 0x2D322D, light: 0xE1E6E2)
+    /// Quiet controls that must read on the page, a card or a well.
+    static let quiet = Color(uiColor: .dynamic(dark: UIColor(hex: 0xECEFEA, alpha: 0.09), light: UIColor(hex: 0x0F110F, alpha: 0.065)))
+    static let quietPressed = Color(uiColor: .dynamic(dark: UIColor(hex: 0xECEFEA, alpha: 0.15), light: UIColor(hex: 0x0F110F, alpha: 0.12)))
+    /// Row dividers only.
+    static let line = Color.dynamic(dark: 0x2B302B, light: 0xE1E6E2)
     /// Borders that show where a control is (3:1 contrast).
     static let control = Color.dynamic(dark: 0x6B726D, light: 0x7F8782)
 
     // Text
     static let foreground = Color(uiText)
-    static let secondary = Color.dynamic(dark: 0xDCE2DE, light: 0x4B524D)
-    static let muted = Color.dynamic(dark: 0xA3ABA6, light: 0x535A55)
+    static let secondary = Color.dynamic(dark: 0xC3CAC5, light: 0x4B524D)
+    static let muted = Color(uiMuted)
+    static let uiMuted = UIColor.dynamic(dark: UIColor(hex: 0xA3ABA6), light: UIColor(hex: 0x5A615C))
 
     // Brand
     static let ink = Color(hex: 0x0F110F)
     static let onBrand = Color(hex: 0xECEFEA)
-    static let fill = Color(uiFill)
-    static let fillPressed = Color.seasonal(dark: 0x0E7D47, light: 0x085A32, harvestDark: 0xB55322, harvestLight: 0x8A3B14,
-                                            christmasDark: 0x0D7C46, christmasLight: 0x08552F,
-                                            halloweenDark: 0xC24E10, halloweenLight: 0x8F3507)
+    /// Main buttons and selected chips: black in light, Soft White in dark.
+    static let primary = Color.dynamic(dark: 0xECEFEA, light: 0x0F110F)
+    static let onPrimary = Color.dynamic(dark: 0x0F110F, light: 0xECEFEA)
+    /// Progress, switches and done marks. Never a button.
+    static let fill = Color(uiGreen)
+    static let onFill = Color.dynamic(dark: 0x0F110F, light: 0xECEFEA)
     /// Green for text, links, icons and small marks (never a large fill).
     static let green = Color(uiGreen)
     static let greenTint = Color.seasonal(dark: 0x2BB36E, light: 0x0B6E3E, harvestDark: 0xF2A93B, harvestLight: 0x9A4A10,

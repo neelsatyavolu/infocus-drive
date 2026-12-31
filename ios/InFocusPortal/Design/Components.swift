@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Card: raised surface, 1px line, 6px radius, no shadow.
+/// Card: its own plane, 14pt radius, no outline or shadow.
 struct CardBackground: ViewModifier {
     var padding: CGFloat = 16
 
@@ -8,8 +8,7 @@ struct CardBackground: ViewModifier {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius))
-            .overlay(RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(Brand.line))
+            .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.cardRadius))
     }
 }
 
@@ -20,9 +19,8 @@ extension View {
     func brandBackground() -> some View { background(Brand.background.ignoresSafeArea()) }
 }
 
-/// The page header plate (the web's `PageHeader`, DESIGN.md §10): a square Ink 2 plate with a
-/// 4px InFocus Green strip along the bottom. An eyebrow with small status tags beside it, a
-/// SemiBold title, at most one quiet line, and an optional trailing slot (a grade, one control).
+/// The page header (the web's `PageHeader`): a title right on the page, with a quiet line of context
+/// and status above it, at most one line below, and an optional trailing slot (a grade, one control).
 struct Nameplate<Trailing: View>: View {
     let eyebrow: String
     let title: String
@@ -32,42 +30,38 @@ struct Nameplate<Trailing: View>: View {
     @ViewBuilder var trailing: Trailing
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .bottom, spacing: 12) {
-                VStack(alignment: .leading, spacing: 6) {
-                    eyebrowRow
-                    Text(title)
-                        .headline(.h1, tracking: -0.5)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let subtitle {
-                        Text(subtitle)
-                            .font(.small)
-                            .foregroundStyle(Brand.secondary)
-                            .lineLimit(2)
-                    }
+        HStack(alignment: .bottom, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                eyebrowRow
+                Text(title)
+                    .headline(.h1, tracking: -0.5)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let subtitle {
+                    Text(subtitle)
+                        .font(.lexend(14, relativeTo: .subheadline))
+                        .foregroundStyle(Brand.muted)
+                        .lineLimit(2)
                 }
-                Spacer(minLength: 0)
-                trailing
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 18)
-            Rectangle().fill(Brand.fill).frame(height: 4)
+            Spacer(minLength: 0)
+            trailing
         }
-        .background(Brand.card)
+        .padding(.vertical, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder private var eyebrowRow: some View {
         if status.isEmpty {
-            Eyebrow(eyebrow)
+            if !eyebrow.isEmpty { Eyebrow(eyebrow) }
         } else {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 10) {
-                    Eyebrow(eyebrow)
+                    if !eyebrow.isEmpty { Eyebrow(eyebrow) }
                     HStack(spacing: 6) { ForEach(Array(status.enumerated()), id: \.offset) { $0.element } }
                 }
                 VStack(alignment: .leading, spacing: 6) {
-                    Eyebrow(eyebrow)
+                    if !eyebrow.isEmpty { Eyebrow(eyebrow) }
                     HStack(spacing: 6) { ForEach(Array(status.enumerated()), id: \.offset) { $0.element } }
                 }
             }
@@ -81,7 +75,7 @@ extension Nameplate where Trailing == EmptyView {
     }
 }
 
-/// Section title row: eyebrow on the left, optional action on the right.
+/// Section title row: the title on the left, optional action on the right.
 struct SectionHeader: View {
     let title: String
     var actionTitle: String?
@@ -89,7 +83,8 @@ struct SectionHeader: View {
 
     var body: some View {
         HStack {
-            Eyebrow(title, color: Brand.muted)
+            Text(title)
+                .headline(.section, tracking: -0.2)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
             if let actionTitle, let action {
@@ -102,65 +97,50 @@ struct SectionHeader: View {
     }
 }
 
-/// Small status tag (DESIGN.md §10 badges). Never color alone: it carries a word.
+/// A state: a dot in the state's color, then a word in primary text. Never color alone.
 struct StatusTag: View {
     enum Tone { case neutral, success, warning, danger }
 
     let text: String
     var tone: Tone = .neutral
-    /// A small dot in the tag's color before the word (the web's `dot`), for "current" states.
-    var dot = false
+    /// Kept for callers that mark the current step; every tag has its dot now.
+    var dot = true
 
     var body: some View {
-        HStack(spacing: 5) {
-            if dot { Circle().fill(foreground).frame(width: 6, height: 6).accessibilityHidden(true) }
-            Text(text.uppercased())
-                .font(.lexend(11, .medium, relativeTo: .caption2))
-                .tracking(1.2)
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Circle().fill(color).frame(width: 7, height: 7).alignmentGuide(.firstTextBaseline) { $0[.bottom] + 1.5 }
+                .accessibilityHidden(true)
+            Text(text)
+                .font(.lexend(13, .medium, relativeTo: .footnote))
+                .foregroundStyle(Brand.foreground)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .foregroundStyle(foreground)
-        .padding(.horizontal, 8)
         .frame(minHeight: 20)
-        .background(background, in: RoundedRectangle(cornerRadius: Brand.tagRadius))
     }
 
-    private var foreground: Color {
+    private var color: Color {
         switch tone {
-        case .neutral: Brand.secondary
+        case .neutral: Brand.muted
         case .success: Brand.green
         case .warning: Brand.warning
         case .danger: Brand.danger
         }
     }
-
-    private var background: Color {
-        switch tone {
-        case .neutral: Brand.raised
-        case .success: Brand.greenTint
-        case .warning: Brand.warningTint
-        case .danger: Brand.dangerTint
-        }
-    }
 }
 
-/// An Ink tag with the one Record Red dot and LIVE in label style.
+/// The one Record Red dot, then "Live".
 struct LiveTag: View {
     var label = "Live"
 
     var body: some View {
         HStack(spacing: 6) {
             Circle().fill(Brand.recordRed).frame(width: 7, height: 7)
-            Text(label.uppercased())
-                .font(.lexend(11, .medium, relativeTo: .caption))
-                .tracking(1.6)
-                .foregroundStyle(Brand.onBrand)
+            Text(label)
+                .font(.lexend(13, .medium, relativeTo: .footnote))
+                .foregroundStyle(Brand.foreground)
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(Brand.ink, in: RoundedRectangle(cornerRadius: Brand.tagRadius))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
     }

@@ -14,7 +14,7 @@ struct ParticipationRequestsSheet: View {
     var body: some View {
         NavigationStack {
             LoadableView(state, retry: { Task { await load() } }) { payload in
-                List {
+                BrandList {
                     if let error { GradeEditorError(message: error).listRowBackground(Color.clear) }
                     if payload.requests.isEmpty {
                         EmptyStateView(title: "Nothing pending", message: "Every docked score has been reviewed.")
@@ -47,7 +47,7 @@ struct ParticipationRequestsSheet: View {
             .brandBackground()
             .navigationTitle("Pending approval")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar { BarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             .task { await load() }
         }
     }

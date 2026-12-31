@@ -35,7 +35,7 @@ struct LivestreamDetailScreen: View {
         .livestreamAlerts(model)
         .toolbar {
             if let schedule = model?.state.value, schedule.canManage, let event = schedule.event(eventId) {
-                ToolbarItem(placement: .topBarTrailing) {
+                BarItem(placement: .topBarTrailing) {
                     Menu {
                         Button("Edit", systemImage: "pencil") { editing = Editing(event: event, complete: false) }
                         if event.status == .scheduled {
@@ -80,7 +80,7 @@ private struct LivestreamDetail: View {
                 }
                 signup
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .refreshable { await model.load() }
     }

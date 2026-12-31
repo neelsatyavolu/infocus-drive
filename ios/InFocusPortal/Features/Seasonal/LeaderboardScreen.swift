@@ -19,7 +19,7 @@ struct LeaderboardScreen<Kind: LeaderboardKind & SampleBoard>: View {
                     LoadableView(state, retry: { Task { await load() } }) { board in
                         LeaderboardContent<Kind>(board: board)
                     }
-                    .padding(Brand.gutter)
+                    .screenPadding()
                 }
                 .refreshable { await load() }
                 .task { if state.value == nil { await load() } }

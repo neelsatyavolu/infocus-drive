@@ -20,6 +20,7 @@ struct PublishingScreen: View {
         }
         .brandBackground()
         .navigationTitle("Publishing Queue")
+        .quietBarTitle()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar }
         .sheet(item: $moving) { package in
@@ -68,7 +69,7 @@ struct PublishingScreen: View {
                     showSection(section, payload: payload)
                 }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .refreshable { await model.load(service) }
     }
@@ -109,7 +110,7 @@ struct PublishingScreen: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarItemGroup(placement: .topBarTrailing) {
+        BarItem(placement: .topBarTrailing) {
             if model.payload != nil {
                 Button("Past shows", systemImage: "clock.arrow.circlepath") { showPast = true }
             }

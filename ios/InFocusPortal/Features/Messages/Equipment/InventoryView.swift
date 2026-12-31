@@ -20,8 +20,7 @@ struct InventoryView: View {
                             .autocorrectionDisabled()
                             .padding(.horizontal, 12)
                             .frame(minHeight: 44)
-                            .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius))
-                            .overlay(RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(Brand.line))
+                            .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.cardRadius))
                         Button { adding = true } label: { Label("Add", systemImage: "plus") }
                             .buttonStyle(.brandPrimary)
                             .fixedSize()
@@ -44,7 +43,7 @@ struct InventoryView: View {
                     }
                 }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .refreshable { await model.loadInventory() }
         .task { await model.loadInventory() }
@@ -152,7 +151,7 @@ private struct GearItemForm: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 Section {
                     TextField("Name (e.g. Canon T8i)", text: $name)
                     TextField("Code", text: $barcode)
@@ -169,8 +168,8 @@ private struct GearItemForm: View {
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                BarItem(placement: .confirmationAction) {
                     if model.busy != nil {
                         ProgressView()
                     } else {

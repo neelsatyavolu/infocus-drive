@@ -14,7 +14,7 @@ struct LivestreamManagersSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            BrandList {
                 Section {
                     if managers.isEmpty {
                         Text("No managers yet.").foregroundStyle(Brand.muted)
@@ -55,7 +55,7 @@ struct LivestreamManagersSheet: View {
             .navigationTitle("Livestream managers")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                BarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
             .livestreamAlerts(model)
             .sheet(isPresented: $picking) {

@@ -51,7 +51,7 @@ struct GearManagersView: View {
                     }
                 }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .refreshable { await model.loadManagers() }
         .task { await model.loadManagers() }

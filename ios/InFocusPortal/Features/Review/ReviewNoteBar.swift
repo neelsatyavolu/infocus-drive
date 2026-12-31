@@ -37,11 +37,11 @@ struct ReviewNoteBar: View {
                 }
             } label: {
                 ZStack {
-                    RoundedRectangle(cornerRadius: Brand.radius).fill(Brand.fill)
+                    RoundedRectangle(cornerRadius: Brand.radius).fill(Brand.primary)
                     if busy {
-                        ProgressView().tint(Brand.onBrand)
+                        ProgressView().tint(Brand.onPrimary)
                     } else {
-                        Image(systemName: "arrow.up").font(.system(size: 17, weight: .semibold)).foregroundStyle(Brand.onBrand)
+                        Image(systemName: "arrow.up").font(.system(size: 17, weight: .semibold)).foregroundStyle(Brand.onPrimary)
                     }
                 }
                 .frame(width: 44, height: 44)
@@ -84,7 +84,7 @@ struct ReviewNoteBar: View {
         .foregroundStyle(on ? Brand.green : Brand.muted)
         .padding(.horizontal, 10)
         .frame(minWidth: 64, minHeight: 44)
-        .background(on ? Brand.greenTint : Brand.raised, in: RoundedRectangle(cornerRadius: Brand.radius))
+        .background(on ? Brand.selected : Brand.raised, in: RoundedRectangle(cornerRadius: Brand.radius))
     }
 
     /// `1:05` or `1:02:05`: short enough for the chip; the note itself keeps the full timecode.

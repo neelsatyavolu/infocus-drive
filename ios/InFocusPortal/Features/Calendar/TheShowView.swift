@@ -19,10 +19,11 @@ struct TheShowView: View {
                 }
                 content
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .brandBackground()
         .navigationTitle("The Show")
+        .quietBarTitle()
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await load(force: true) }
         .task { await load(force: false) }

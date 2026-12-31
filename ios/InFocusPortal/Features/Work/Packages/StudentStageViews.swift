@@ -10,7 +10,7 @@ struct WhereItStandsCard: View {
     var warning: String?
 
     var body: some View {
-        Panel(title: "Where it stands", accent: true) {
+        Panel(title: "Where it stands") {
             VStack(alignment: .leading, spacing: 16) {
                 Text(nextStep).font(.bodyText).foregroundStyle(Brand.foreground).fixedSize(horizontal: false, vertical: true)
                 if let approvalSteps {
@@ -105,10 +105,10 @@ private struct FlowTags: View {
     }
 
     @ViewBuilder private var tags: some View {
-        if current { StatusTag(text: "Current", tone: .success).fixedSize() }
-        if let result { StatusTag(text: result.label, tone: result.tone).fixedSize() }
+        if current { StatusTag(text: "Current", tone: .success) }
+        if let result { StatusTag(text: result.label, tone: result.tone) }
         if !media.isReady {
-            StatusTag(text: StageGuide.mediaStatusLabel(media.status), tone: media.status == "FAILED" ? .danger : .neutral).fixedSize()
+            StatusTag(text: StageGuide.mediaStatusLabel(media.status), tone: media.status == "FAILED" ? .danger : .neutral)
         }
         if media.commentCount > 0 {
             Label("\(media.commentCount)", systemImage: "text.bubble")
@@ -146,13 +146,13 @@ struct ClipScreen: View {
                     DownloadOriginalButton(rowId: rowId, clip: media, downloader: downloader)
                     StageCommentsSection(rowId: rowId, stage: StudentStage.aRoll.rawValue, canPost: false, api: api, clipId: media.id)
                 }
-                .padding(Brand.gutter)
+                .screenPadding()
             }
             .brandBackground()
             .navigationTitle(media.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
+                BarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
             }
         }
         .onAppear {

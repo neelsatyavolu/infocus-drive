@@ -21,10 +21,11 @@ struct SubmittedView: View {
                     content(board)
                 }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .brandBackground()
         .navigationTitle("Submitted")
+        .quietBarTitle()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar }
         .refreshable { await model.load(api: api, force: true) }
@@ -107,7 +108,7 @@ struct SubmittedView: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .primaryAction) {
+        BarItem(placement: .primaryAction) {
             Menu {
                 Button { router.push(.announcements(.submit)) } label: {
                     Label("Submit an announcement", systemImage: "plus")
@@ -140,10 +141,10 @@ struct SubmittedView: View {
         if let copied {
             Label(copied, systemImage: "checkmark")
                 .font(.lexend(14, .medium))
-                .foregroundStyle(Brand.onBrand)
+                .foregroundStyle(Brand.onPrimary)
                 .padding(.horizontal, 16)
                 .frame(minHeight: 40)
-                .background(Brand.fill, in: RoundedRectangle(cornerRadius: Brand.radius))
+                .background(Brand.primary, in: RoundedRectangle(cornerRadius: Brand.radius))
                 .padding(.bottom, 24)
                 .transition(.opacity)
                 .accessibilityAddTraits(.updatesFrequently)

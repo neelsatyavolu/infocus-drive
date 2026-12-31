@@ -30,7 +30,7 @@ struct MemberPickerSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            BrandList {
                 if !selected.isEmpty {
                     Section("In this group · \(selected.count)") {
                         ForEach(selected, id: \.self) { id in
@@ -51,8 +51,8 @@ struct MemberPickerSheet: View {
             .navigationTitle("Members")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                BarItem(placement: .confirmationAction) {
                     if saving { ProgressView() } else {
                         Button("Save") {
                             Task {
@@ -104,7 +104,7 @@ struct ProducerPickerSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            BrandList {
                 Section { row(nil, "Unassigned", kind: nil) }
                 Section("Executive producers") {
                     ForEach(options.filter(\.isExecutive), id: \.person.userId) { row($0.person.userId, $0.person.label, kind: "EP") }
@@ -119,7 +119,7 @@ struct ProducerPickerSheet: View {
             .overlay { if saving { ProgressView() } }
             .navigationTitle("Assigned producer")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
+            .toolbar { BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
         }
     }
 

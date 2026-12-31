@@ -12,7 +12,7 @@ struct CastCountsView: View {
     var body: some View {
         NavigationStack {
             LoadableView(state, retry: { Task { await load() } }) { people in
-                List {
+                BrandList {
                     Section {
                         ForEach(filtered(people)) { row($0) }
                     } header: {
@@ -34,7 +34,7 @@ struct CastCountsView: View {
             .brandBackground()
             .navigationTitle("Anchors & PA")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar { BarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
         .task { await load() }
     }
@@ -67,7 +67,7 @@ struct CastCountsView: View {
     private func tile(_ label: String, _ value: Int) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("\(value)").font(.mono(22, .medium)).monospacedDigit().foregroundStyle(Brand.foreground)
-            Text(label.uppercased()).font(.lexend(10, .medium, relativeTo: .caption2)).tracking(1.1).foregroundStyle(Brand.muted)
+            Text(label).font(.lexend(10, .medium, relativeTo: .caption2)).foregroundStyle(Brand.muted)
                 .lineLimit(2)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

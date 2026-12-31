@@ -23,23 +23,23 @@ final class WorkLogicTests: XCTestCase {
     }
 
     func testTileStatusFollowsThePortal() {
-        XCTAssertEqual(GroupTileStatus.of(row(pitching: false)).label, "Pitch Pending")
+        XCTAssertEqual(GroupTileStatus.of(row(pitching: false)).label, "Pitch pending")
         XCTAssertEqual(GroupTileStatus.of(row(proof: false)).label, "Brainstorming")
         let ready = GroupTileStatus.of(row(proof: false, proofs: 3, doc: "https://docs.google.com/d/x",
                                            readyAt: now.addingTimeInterval(-5 * 3_600)), now: now)
-        XCTAssertEqual(ready, GroupTileStatus(label: "Brainstorm Pending Review for 5h", tone: .warning))
+        XCTAssertEqual(ready, GroupTileStatus(label: "Brainstorm pending review for 5h", tone: .warning))
         let revise = GroupTileStatus.of(row(proof: false, proofs: 3, doc: "https://docs.google.com/d/x",
                                             readyAt: now.addingTimeInterval(-5 * 3_600), brainstormNeedsChanges: true), now: now)
-        XCTAssertEqual(revise, GroupTileStatus(label: "Brainstorm Needs Revisions", tone: .danger))
+        XCTAssertEqual(revise, GroupTileStatus(label: "Brainstorm needs revisions", tone: .danger))
         XCTAssertEqual(GroupTileStatus.of(row(aRoll: false, aRollMedia: true, needsChanges: true)).tone, .danger)
-        XCTAssertEqual(GroupTileStatus.of(row(aRoll: false)).label, "A-roll/B-roll Pending")
-        XCTAssertEqual(GroupTileStatus.of(row(stage: "DRAFT")).label, "Initial Cut Pending")
-        XCTAssertEqual(GroupTileStatus.of(row(stage: "DRAFT", cut: "c")).label, "Initial Cut Version 2 Needs Revisions")
+        XCTAssertEqual(GroupTileStatus.of(row(aRoll: false)).label, "A-roll/B-roll pending")
+        XCTAssertEqual(GroupTileStatus.of(row(stage: "DRAFT")).label, "Initial Cut pending")
+        XCTAssertEqual(GroupTileStatus.of(row(stage: "DRAFT", cut: "c")).label, "Initial Cut version 2 needs revisions")
         XCTAssertEqual(GroupTileStatus.of(row(stage: "ADVISER_REVIEW", cut: "c")).label, "Waiting for the adviser (Stage 2)")
         XCTAssertEqual(GroupTileStatus.of(row(stage: "EXECUTIVE_REVIEW", cut: "c", remaining: 1)).label, "1 exec left")
-        XCTAssertEqual(GroupTileStatus.of(row(stage: "ASSOCIATE_REVIEW", cut: "c")).label, "Initial Cut V2 Pending Review")
-        XCTAssertEqual(GroupTileStatus.of(row(stage: "APPROVED", queued: true, graded: true)).label, "Final Cut Graded")
-        XCTAssertEqual(GroupTileStatus.of(row(stage: "APPROVED")).label, "Final Cut Pending")
+        XCTAssertEqual(GroupTileStatus.of(row(stage: "ASSOCIATE_REVIEW", cut: "c")).label, "Initial Cut V2 pending review")
+        XCTAssertEqual(GroupTileStatus.of(row(stage: "APPROVED", queued: true, graded: true)).label, "Final Cut graded")
+        XCTAssertEqual(GroupTileStatus.of(row(stage: "APPROVED")).label, "Final Cut pending")
     }
 
     func testAssociatesSeeOnlyTheirGroups() {

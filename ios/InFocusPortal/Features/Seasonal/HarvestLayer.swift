@@ -102,10 +102,10 @@ struct HarvestLayer: View {
         case .cheer(let text, let x, let y):
             Text(text)
                 .font(.lexend(14, .semibold))
-                .foregroundStyle(Brand.onBrand)
+                .foregroundStyle(Brand.onPrimary)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3)
-                .background(Brand.fill, in: Capsule())
+                .background(Brand.primary, in: Capsule())
                 .fixedSize()
                 .position(x: min(max(x, 70), size.width - 70), y: y - 24 - t * 30)
                 .opacity(1 - t)

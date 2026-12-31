@@ -19,7 +19,7 @@ struct HomeTab: View {
                     content(home)
                 }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .refreshable { await load() }
         .brandBackground()
@@ -32,12 +32,7 @@ struct HomeTab: View {
     }
 
     private var greeting: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Eyebrow(Date.now.formatted(.dateTime.weekday(.wide).month(.wide).day()))
-            Text("Hi, \(session.user?.displayName ?? "there")")
-                .headline(.h1)
-        }
-        .accessibilityElement(children: .combine)
+        Eyebrow(Date.now.formatted(.dateTime.weekday(.wide).month(.wide).day()), size: 15)
     }
 
     @ViewBuilder
@@ -114,7 +109,7 @@ private struct DueNextCard: View {
         TimelineView(.periodic(from: .now, by: 60)) { context in
             if let close = stage.closesAt, let left = Deadline.remaining(until: close, now: context.date) {
                 Text(left)
-                    .font(.mono(17, .medium))
+                    .font(.lexend(16, .medium))
                     .monospacedDigit()
                     .foregroundStyle(close.timeIntervalSince(context.date) < 86_400 ? Brand.warning : Brand.green)
                     .accessibilityLabel("\(left) left")
@@ -130,7 +125,7 @@ private struct PackageCard: View {
     let upNext: UpNext
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 16) {
             Nameplate(eyebrow: "Cycle \(upNext.cycleNumber) package",
                       title: upNext.groupTopic ?? "Untitled package",
                       subtitle: upNext.memberNames.isEmpty ? nil : upNext.memberNames.joined(separator: ", "))
@@ -143,7 +138,7 @@ private struct PackageCard: View {
                     }
                     Spacer()
                     Text("\(upNext.checkInsDone)/\(upNext.checkInsTotal)")
-                        .font(.mono(14, .medium))
+                        .font(.lexend(14, .medium, relativeTo: .subheadline))
                         .foregroundStyle(Brand.foreground)
                         .accessibilityLabel("\(upNext.checkInsDone) of \(upNext.checkInsTotal) check-ins done")
                 }
@@ -158,7 +153,7 @@ private struct PackageCard: View {
                         Spacer()
                         if let close = stage.closesAt {
                             Text(close.formatted(.dateTime.month(.abbreviated).day()))
-                                .font(.mono(13))
+                                .font(.lexend(14, relativeTo: .subheadline))
                                 .foregroundStyle(Brand.muted)
                         }
                     }
@@ -166,9 +161,7 @@ private struct PackageCard: View {
                     .accessibilityValue(stage.done ? "Done" : "Not done")
                 }
             }
-            .padding(16)
-            .background(Brand.card)
         }
-        .overlay(Rectangle().strokeBorder(Brand.line))
+        .card()
     }
 }

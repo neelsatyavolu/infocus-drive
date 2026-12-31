@@ -97,8 +97,7 @@ struct FinalCutGradeSection: View {
                  grade.penaltyMultiplier > 0 ? "−\(GroupReviewLogic.percentOf(grade.penaltyMultiplier))% late" : "None",
                  GroupReviewLogic.deductionDetail(grade))
         }
-        .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius))
-        .overlay(RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(Brand.line))
+        .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.cardRadius))
     }
 
     private func cell(_ label: String, _ value: String, _ detail: String) -> some View {

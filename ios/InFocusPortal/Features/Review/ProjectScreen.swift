@@ -33,6 +33,7 @@ struct ProjectScreen: View {
         }
         .brandBackground()
         .navigationTitle(model.shell.value?.projectName ?? "Project")
+        .quietBarTitle()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar }
         .task { if model.shell.value == nil { await model.load(api) } }
@@ -52,19 +53,22 @@ struct ProjectScreen: View {
 
     @ViewBuilder
     private func content(_ shell: ReviewProjectShell) -> some View {
-        List {
+        BrandList {
             Section {
                 Nameplate(eyebrow: shell.workspace.name, title: shell.projectName,
                           subtitle: "\(shell.assetCount) \(shell.assetCount == 1 ? "item" : "items")")
-                    .listRowInsets(EdgeInsets())
+                    .listRowInsets(EdgeInsets(top: 12, leading: 4, bottom: 4, trailing: 4))
+                    .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
                 FolderChips(folders: shell.folders, selected: model.query.folderId) { folderId in
                     model.query.folderId = folderId
                     Task { await model.reloadItems(api) }
                 }
-                .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
+                .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 4, trailing: 0))
+                .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
                 ProjectFilters(model: model, showDeleted: canManage) { Task { await model.reloadItems(api) } }
+                    .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
                     .listRowBackground(Color.clear)
                 UploadStatusRow(uploader: uploader)
             }
@@ -101,6 +105,7 @@ struct ProjectScreen: View {
                 NavigationLink(value: Route.review(.media(projectId: model.projectId, mediaId: item.id))) { label }
             }
         }
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
         .contextMenu { menu(item) }
         .swipeActions {
             if canManage {
@@ -144,7 +149,7 @@ struct ProjectScreen: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .primaryAction) {
+        BarItem(placement: .primaryAction) {
             Menu {
                 Button { pickVideo = true } label: { Label("Video from Photos", systemImage: "video") }
                 Button { showFiles = true } label: { Label("Video from Files", systemImage: "folder") }
@@ -241,7 +246,9 @@ private struct ProjectFilters: View {
             }
         }
         .pickerStyle(.menu)
-        .tint(Brand.green)
+        .labelsHidden() // "All", "Recent" and "Active" say what they pick
+        .buttonStyle(.borderless)
+        .tint(Brand.secondary)
         .font(.small)
         .onChange(of: model.query.filter) { changed() }
         .onChange(of: model.query.sort) { changed() }

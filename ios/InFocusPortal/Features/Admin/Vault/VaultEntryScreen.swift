@@ -42,7 +42,7 @@ struct VaultEntryScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if let entry = state.value {
-                ToolbarItemGroup(placement: .topBarTrailing) {
+                BarItem(placement: .topBarTrailing) {
                     if entry.canShare { Button("Share", systemImage: "person.2") { sharing = true } }
                     if entry.canEdit { Button("Edit") { editing = true } }
                 }
@@ -75,10 +75,11 @@ struct VaultEntryScreen: View {
     }
 
     private func content(_ entry: VaultEntry) -> some View {
-        List {
+        BrandList {
             Section {
                 Nameplate(eyebrow: "Login", title: entry.name, subtitle: entry.host)
-                    .listRowInsets(EdgeInsets())
+                    .listRowInsets(EdgeInsets(top: 12, leading: 4, bottom: 4, trailing: 4))
+                    .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
             }
             Section {

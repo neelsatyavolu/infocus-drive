@@ -52,7 +52,7 @@ struct StudentCycleEditor: View {
                 }
                 .buttonStyle(.brandSecondary)
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .scrollDismissesKeyboard(.interactively)
         .refreshable { await load() }

@@ -12,7 +12,7 @@ struct ReportSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 Section {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(target.authorName).font(.lexend(14, .semibold))
@@ -40,8 +40,8 @@ struct ReportSheet: View {
             .navigationTitle("Report message")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                BarItem(placement: .confirmationAction) {
                     Button(sending ? "Reporting…" : "Report") { Task { await send() } }
                         .disabled(sending)
                 }

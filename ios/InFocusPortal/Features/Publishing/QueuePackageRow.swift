@@ -29,7 +29,7 @@ struct QueuePackageRow: View {
                     .font(.small)
                     .foregroundStyle(Brand.muted)
                 let status = PublicationStatus.package(package.youtubePublication)
-                StatusTag(text: "YouTube \(status.label)", tone: status.tone)
+                StatusTag(text: "YouTube \(status.label.lowercased())", tone: status.tone)
                     .padding(.top, 2)
                 if let error = package.youtubePublication?.lastError, !error.isEmpty {
                     Label(error, systemImage: "exclamationmark.triangle")

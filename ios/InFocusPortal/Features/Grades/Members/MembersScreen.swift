@@ -41,11 +41,11 @@ struct MembersScreen: View {
 
     private func list(_ payload: MembersPayload, store: MembersStore) -> some View {
         let members = MembersLogic.visible(payload.members, notes: store.drafts, tab: tab, filter: filter, search: search)
-        return List {
+        return BrandList {
             Section {
                 controls(payload, store: store)
                     .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                    .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
             }
             Section {
                 if members.isEmpty {

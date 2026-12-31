@@ -34,7 +34,7 @@ struct BackupsScreen: View {
         if !status.configured {
             NotAvailableView(title: "Backups aren't set up", message: "The Portal has no backup storage configured.")
         } else {
-            List {
+            BrandList {
                 Section {
                     if let latest = status.latest {
                         HStack {

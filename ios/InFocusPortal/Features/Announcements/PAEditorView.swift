@@ -24,13 +24,14 @@ struct PAEditorView: View {
                     content(page)
                 }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .scrollDismissesKeyboard(.interactively)
         .brandBackground()
         .navigationTitle("PA")
+        .quietBarTitle()
         .navigationBarTitleDisplayMode(.inline)
-        .navigationBarBackButtonHidden(model.dirty)
+        .holdsBack(model.dirty)
         .toolbar { toolbar }
         .refreshable { if model.canRefresh { await model.load(api: api, force: true) } }
         .task { await model.load(api: api) }
@@ -127,7 +128,7 @@ struct PAEditorView: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         if model.dirty {
-            ToolbarItem(placement: .topBarLeading) {
+            BarItem(placement: .topBarLeading) {
                 Button { confirm = .leave } label: {
                     Label("Back", systemImage: "chevron.backward").labelStyle(.titleAndIcon)
                 }

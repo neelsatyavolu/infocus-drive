@@ -4,31 +4,39 @@ import SwiftUI
 struct MainTabView: View {
     @Environment(Router.self) private var router
     @Environment(SessionStore.self) private var session
-    @Environment(BadgeCenter.self) private var badges
     @State private var width: CGFloat = 0
+    /// The keyboard is up: the tab bar steps aside.
+    @State private var typing = false
 
     /// Content stays a readable column on iPad and in landscape (DESIGN.md §10: ~720–900pt).
     static let maxContentWidth: CGFloat = 900
 
-    static func readableInset(for width: CGFloat) -> CGFloat {
-        max(0, (width - maxContentWidth) / 2)
+    /// Nil on phones: lists keep their own margins there.
+    static func readableInset(for width: CGFloat) -> CGFloat? {
+        width > maxContentWidth ? (width - maxContentWidth) / 2 : nil
     }
 
     var body: some View {
-        TabView(selection: Binding(get: { router.selectedTab }, set: { router.select($0) })) {
-            ForEach(AppTab.visible(for: session.user)) { tab in
-                NavigationStack(path: router.path(tab)) {
-                    root(for: tab)
-                        .modifier(SampleTagToolbar(isSample: session.user?.sampleOnly == true))
-                        .seasonCounter(on: tab)
-                        .navigationDestination(for: Route.self) { RouteDestination(route: $0) }
+        VStack(spacing: 0) {
+            TabView(selection: Binding(get: { router.selectedTab }, set: { router.select($0) })) {
+                ForEach(AppTab.visible(for: session.user)) { tab in
+                    NavigationStack(path: router.path(tab)) {
+                        root(for: tab)
+                            .brandRootBar(barTitle(for: tab))
+                            .modifier(SampleTagToolbar(isSample: session.user?.sampleOnly == true))
+                            .seasonCounter(on: tab)
+                            .navigationDestination(for: Route.self) { RouteDestination(route: $0).brandBar(pushed: true) }
+                    }
+                    .contentMargins(.horizontal, Self.readableInset(for: width), for: .scrollContent)
+                    .toolbar(.hidden, for: .tabBar)
+                    .tag(tab)
                 }
-                .contentMargins(.horizontal, Self.readableInset(for: width), for: .scrollContent)
-                .tabItem { Label(tab.title(for: session.user), systemImage: tab.systemImage(for: session.user)) }
-                .badge(badges.count(tab))
-                .tag(tab)
             }
+            if !typing { BrandTabBar() }
         }
+        .background(Brand.background.ignoresSafeArea())
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in typing = true }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in typing = false }
         .tint(Brand.green)
         .fullScreenCover(item: Binding(get: { router.activeCall }, set: { router.activeCall = $0 })) { call in
             MeetingCallScreen(meetingId: call.id) { router.activeCall = nil }
@@ -37,6 +45,11 @@ struct MainTabView: View {
             WrappedScreen { router.showingWrapped = false }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+    }
+
+    /// Home greets you; the others say where you are.
+    private func barTitle(for tab: AppTab) -> String {
+        tab == .home ? "Hi, \(session.user?.displayName ?? "there")" : tab.title(for: session.user)
     }
 
     @ViewBuilder

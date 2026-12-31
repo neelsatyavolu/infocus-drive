@@ -99,7 +99,7 @@ struct ManageRequestsView: View {
                     }
                 }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .refreshable { await model.loadRequests() }
     }
@@ -161,7 +161,7 @@ struct ManageOutView: View {
                     }
                 }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .refreshable { await model.loadOut() }
         .confirmationDialog(confirming?.checkedOut == true ? "Mark this returned?" : "Release this hold?",

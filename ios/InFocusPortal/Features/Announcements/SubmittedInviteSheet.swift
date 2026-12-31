@@ -15,7 +15,7 @@ struct SubmittedInviteSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 Section {
                     Picker("Link lasts", selection: $duration) {
                         ForEach(InviteDuration.allCases) { Text($0.label).tag($0) }
@@ -60,8 +60,8 @@ struct SubmittedInviteSheet: View {
             .navigationTitle("Invite viewers")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
-                if busy { ToolbarItem(placement: .principal) { ProgressView() } }
+                BarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                if busy { BarItem(placement: .principal) { ProgressView() } }
             }
         }
         .presentationDetents([.medium, .large])

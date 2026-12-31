@@ -23,7 +23,7 @@ struct ExtensionsScreen: View {
                     list(payload)
                 }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .refreshable { await model.load(service) }
         .task { if model.state.value == nil { await model.load(service) } }
@@ -49,7 +49,7 @@ struct ExtensionsScreen: View {
     }
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .primaryAction) {
+        BarItem(placement: .primaryAction) {
             if session.user?.doesStudentWork == true {
                 Button { requesting = true } label: { Label("Request an extension", systemImage: "plus") }
             } else if session.user?.isProducer == true && model.state.value?.canGrant == true {
@@ -119,7 +119,7 @@ struct ExtensionRequestScreen: View {
                                    message: "It may have been decided, or it belongs to a group you're not on.")
                 }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .refreshable { await model.load(service) }
         .task { if model.state.value == nil { await model.load(service) } }

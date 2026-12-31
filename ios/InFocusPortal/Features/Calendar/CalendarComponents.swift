@@ -26,9 +26,8 @@ struct CalendarDayRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
             VStack(spacing: 2) {
-                Text(CalendarDates.weekdayShort(day.date).uppercased())
+                Text(CalendarDates.weekdayShort(day.date))
                     .font(.lexend(11, .medium, relativeTo: .caption2))
-                    .tracking(1.2)
                     .foregroundStyle(isToday ? Brand.green : Brand.muted)
                 Text(CalendarDates.dayNumber(day.date))
                     .font(.lexend(22, .semibold, relativeTo: .title2))

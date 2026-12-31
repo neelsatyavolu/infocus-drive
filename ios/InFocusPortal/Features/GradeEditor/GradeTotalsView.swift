@@ -15,7 +15,7 @@ struct GradeTotalsView: View {
         LoadableView(state, retry: { Task { await load() } }) { totals in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 12) {
-                    Nameplate(eyebrow: "Grade Editor", title: "Totals",
+                    Nameplate(eyebrow: "", title: "Totals",
                               subtitle: "Official scores this semester")
                     searchField
                     ForEach(filtered(totals.totalsRows)) { row in
@@ -115,7 +115,7 @@ private struct TotalsRowCard: View {
 
     private func stat(_ title: String, _ value: String, detail: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title.uppercased()).font(.lexend(10, .medium, relativeTo: .caption2)).tracking(1).foregroundStyle(Brand.muted)
+            Text(title).font(.lexend(10, .medium, relativeTo: .caption2)).foregroundStyle(Brand.muted)
                 .lineLimit(1)
             Text(value).font(.mono(15, .medium))
             if let detail { Text(detail).font(.mono(11)).foregroundStyle(Brand.muted) }
@@ -144,13 +144,13 @@ private struct TotalNotesSheet: View {
                     .overlay(RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(Brand.control))
                 Text("\(notes.count)/\(GradeEditorLogic.maxTotalNotes)").font(.mono(12)).foregroundStyle(Brand.muted)
             }
-            .padding(Brand.gutter)
+            .screenPadding()
             .brandBackground()
             .navigationTitle(row.displayName)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                BarItem(placement: .confirmationAction) {
                     Button(saving ? "Saving…" : "Save") {
                         Task {
                             saving = true

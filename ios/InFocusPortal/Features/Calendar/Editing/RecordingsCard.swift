@@ -33,7 +33,6 @@ struct RecordingsCard: View {
                         }
                     }
                 }
-                .overlay(RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(Brand.line))
                 chosenList(selected)
             }
         }

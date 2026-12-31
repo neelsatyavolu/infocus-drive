@@ -72,10 +72,11 @@ struct CycleGuideScreen: View {
                     prose(Self.publishing)
                 }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .brandBackground()
         .navigationTitle("Cycle guide")
+        .quietBarTitle()
         .navigationBarTitleDisplayMode(.inline)
     }
 

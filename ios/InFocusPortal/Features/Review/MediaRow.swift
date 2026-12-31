@@ -114,7 +114,7 @@ struct AiredDateSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 DatePicker("Aired on", selection: $date, in: ...Date(), displayedComponents: .date)
                     .font(.bodyText)
             }
@@ -123,8 +123,8 @@ struct AiredDateSheet: View {
             .navigationTitle("Mark as aired")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                BarItem(placement: .confirmationAction) {
                     Button("Save") {
                         onSave(date)
                         dismiss()

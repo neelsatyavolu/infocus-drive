@@ -69,14 +69,14 @@ struct RosterEditSheet<Content: View>: View {
 
     var body: some View {
         NavigationStack {
-            Form { content }
+            BrandForm { content }
                 .scrollContentBackground(.hidden)
                 .brandBackground()
                 .navigationTitle(title)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                    ToolbarItem(placement: .confirmationAction) {
+                    BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                    BarItem(placement: .confirmationAction) {
                         if saving {
                             ProgressView()
                         } else {

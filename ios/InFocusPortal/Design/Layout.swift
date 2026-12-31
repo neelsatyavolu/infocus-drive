@@ -1,12 +1,17 @@
 import SwiftUI
 
-/// A titled panel (the web kit's `Panel`): a label-style title with optional status tags on the
-/// left and one small action on the right, then the body. `accent` draws the square plate with a
-/// 4px InFocus Green edge the web uses for "Where it stands".
+extension View {
+    /// The margins of a scrolling screen: the gutter at the sides, close under the bar.
+    func screenPadding() -> some View {
+        padding(.horizontal, Brand.gutter).padding(.top, 8).padding(.bottom, 24)
+    }
+}
+
+/// A titled panel (the web kit's `Panel`): a title with optional states on the left and one small
+/// action on the right, then the body.
 struct Panel<Content: View>: View {
     let title: String
     var status: [StatusTag] = []
-    var accent = false
     var actionTitle: String?
     var action: (() -> Void)?
     @ViewBuilder var content: Content
@@ -14,7 +19,7 @@ struct Panel<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
-                Eyebrow(title, color: Brand.muted, size: 11)
+                Text(title).headline(.h3)
                     .accessibilityAddTraits(.isHeader)
                 ForEach(Array(status.enumerated()), id: \.offset) { $0.element }
                 Spacer(minLength: 0)
@@ -27,21 +32,11 @@ struct Panel<Content: View>: View {
             }
             content
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Brand.card, in: shape)
-        .overlay(shape.strokeBorder(Brand.line))
-        .overlay(alignment: .leading) {
-            if accent { Rectangle().fill(Brand.fill).frame(width: 4) }
-        }
-    }
-
-    private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: accent ? 0 : Brand.radius)
+        .card()
     }
 }
 
-/// Numbered steps down the page (the web kit's `StepList`): a square mono marker per step on a
+/// Numbered steps down the page (the web kit's `StepList`): a round marker per step on a
 /// connecting line, the title, and a state tag. Used for the Initial Cut approval path.
 struct StepList: View {
     enum State: Hashable { case done, current, blocked, upcoming }
@@ -96,14 +91,14 @@ struct StepList: View {
 
     private func marker(_ step: Step) -> some View {
         ZStack {
-            RoundedRectangle(cornerRadius: Brand.tagRadius)
+            Circle()
                 .fill(step.state == .done ? Brand.fill : Color.clear)
-            RoundedRectangle(cornerRadius: Brand.tagRadius)
+            Circle()
                 .strokeBorder(borderColor(step.state), style: StrokeStyle(lineWidth: 1))
             if step.state == .done {
-                Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(Brand.onBrand)
+                Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(Brand.onFill)
             } else {
-                Text("\(step.number)").font(.mono(12, .medium)).foregroundStyle(textColor(step.state))
+                Text("\(step.number)").font(.lexend(12, .medium, relativeTo: .caption)).foregroundStyle(textColor(step.state))
             }
         }
         .frame(width: 24, height: 24)
@@ -120,7 +115,7 @@ struct StepList: View {
 
     private func textColor(_ state: State) -> Color {
         switch state {
-        case .done: Brand.onBrand
+        case .done: Brand.onFill
         case .current: Brand.green
         case .blocked: Brand.danger
         case .upcoming: Brand.muted
@@ -147,7 +142,7 @@ extension StepList.Step {
 }
 
 /// Actions that stay in reach at the bottom of a long screen (the web kit's `StickyActionBar`):
-/// the page background, a 1px line on top, above the home indicator. A short status line can sit
+/// a card-colored bar above the home indicator. A short status line can sit
 /// over the buttons. Put at most one primary button in it, last.
 struct StickyActionBar<Actions: View>: ViewModifier {
     var visible = true
@@ -168,8 +163,7 @@ struct StickyActionBar<Actions: View>: ViewModifier {
                 .padding(.top, 12)
                 .padding(.bottom, 8)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Brand.background.ignoresSafeArea(edges: .bottom))
-                .overlay(alignment: .top) { Rectangle().fill(Brand.line).frame(height: 1) }
+                .background(Brand.card.ignoresSafeArea(edges: .bottom))
             }
         }
     }

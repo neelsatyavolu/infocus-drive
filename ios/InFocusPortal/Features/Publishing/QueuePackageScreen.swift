@@ -55,7 +55,7 @@ struct QueuePackageScreen: View {
                 publication(package)
                 if canEdit { producerActions(package) }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
     }
 

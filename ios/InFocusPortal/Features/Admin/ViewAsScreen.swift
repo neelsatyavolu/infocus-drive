@@ -46,7 +46,7 @@ struct ViewAsScreen: View {
     }
 
     private func list(_ people: [ViewAsPerson]) -> some View {
-        List {
+        BrandList {
             if let status, status.active {
                 ViewAsActiveSection(status: status, stopping: switching) { Task { await switchTo(nil) } }
             }

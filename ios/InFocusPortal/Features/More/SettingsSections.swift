@@ -39,8 +39,10 @@ struct ProfileSection: View {
             }
         } header: {
             Text("Profile")
+                .font(.lexend(15, .medium))
         } footer: {
             Text("Your nickname shows on rosters, calendars and comments. Signing in with Google won't overwrite it.")
+                .font(.small)
         }
         .task { await load() }
         BirthdaySection(profile: $profile)
@@ -110,8 +112,10 @@ struct AccessPinsSection: View {
                     }
                 } header: {
                     Text("PINs")
+                        .font(.lexend(15, .medium))
                 } footer: {
                     Text("Kiosk devices sign in to the Class Board and livestream dashboard with these.")
+                        .font(.small)
                 }
             }
         }
@@ -164,8 +168,10 @@ struct SignatureSection: View {
                     }
                 } header: {
                     Text("Signature")
+                        .font(.lexend(15, .medium))
                 } footer: {
                     Text("Printed on certificates you sign.")
+                        .font(.small)
                 }
             }
         }

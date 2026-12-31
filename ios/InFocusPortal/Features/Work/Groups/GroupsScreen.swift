@@ -32,13 +32,13 @@ struct GroupsScreen: View {
                             VStack(spacing: 12) { ForEach(groups.other) { GroupTile(row: $0) } }
                                 .padding(.top, 8)
                         } label: {
-                            Eyebrow("Other groups · \(groups.other.count)", color: Brand.muted)
+                            Text("Other groups · \(groups.other.count)").headline(.section, tracking: -0.2)
                         }
                         .tint(Brand.muted)
                     }
                 }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .searchable(text: $search, prompt: "Topic or member")
         .refreshable { await load() }
@@ -56,16 +56,9 @@ struct GroupsScreen: View {
                         cycle = info.cycleNumber
                         Task { await load() }
                     } label: {
-                        HStack(spacing: 6) {
-                            Text("Cycle").font(.lexend(12, .semibold)).tracking(1.3)
-                            Text(String(format: "%02d", info.cycleNumber)).font(.mono(12, .medium))
-                        }
-                        .textCase(.uppercase)
-                        .foregroundStyle(active ? Brand.onBrand : Brand.secondary)
-                        .padding(.horizontal, 14)
-                        .frame(minHeight: 40)
-                        .background(active ? Brand.fill : Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius))
-                        .overlay(RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(active ? .clear : Brand.line))
+                        Text("Cycle \(info.cycleNumber)")
+                            .font(.lexend(14, .medium, relativeTo: .subheadline))
+                            .chipSurface(selected: active)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Cycle \(info.cycleNumber)")

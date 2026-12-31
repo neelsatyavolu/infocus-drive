@@ -137,9 +137,9 @@ enum ClassBoardFormat {
         tone == "full" ? .neutral : .warning
     }
 
-    /// "10 Day Extension", or "Extension" without a day count.
+    /// "10-day extension", or "Extension" without a day count.
     static func extensionLabel(_ days: Int) -> String {
-        days > 0 ? "\(days) Day Extension" : "Extension"
+        days > 0 ? "\(days)-day extension" : "Extension"
     }
 
     /// One tag per day. A holiday always reads "No school"; its own name moves into the lines.
@@ -186,7 +186,7 @@ enum ClassBoardFormat {
     static func weekdayAndDay(_ dateKey: String) -> (weekday: String, day: String) {
         guard let date = utcDay(dateKey) else { return ("", dateKey) }
         let utc = TimeZone(identifier: "UTC")!
-        return (format(date, "EEE", zone: utc).uppercased(), format(date, "d", zone: utc))
+        return (format(date, "EEE", zone: utc), format(date, "d", zone: utc))
     }
 
     /// "10:42 AM", Pacific.

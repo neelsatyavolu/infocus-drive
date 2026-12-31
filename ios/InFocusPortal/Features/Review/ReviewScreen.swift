@@ -314,7 +314,7 @@ struct ReviewScreen: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .primaryAction) {
+        BarItem(placement: .primaryAction) {
             if !SampleMode.isOn {
                 Menu {
                     if let row = model.detail?.packageReview?.rowId, session.user?.isProducer == true {

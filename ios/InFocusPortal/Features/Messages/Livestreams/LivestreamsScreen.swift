@@ -23,15 +23,16 @@ struct LivestreamsScreen: View {
         }
         .brandBackground()
         .navigationTitle("Livestreams")
+        .quietBarTitle()
         .navigationBarTitleDisplayMode(.inline)
         .livestreamAlerts(model)
         .toolbar {
             if let model, let schedule = model.state.value, schedule.canManage {
-                ToolbarItem(placement: .topBarTrailing) {
+                BarItem(placement: .topBarTrailing) {
                     Button { managing = true } label: { Image(systemName: "person.2.badge.gearshape") }
                         .accessibilityLabel("Livestream managers")
                 }
-                ToolbarItem(placement: .topBarTrailing) {
+                BarItem(placement: .topBarTrailing) {
                     Button { adding = true } label: { Image(systemName: "plus") }
                         .accessibilityLabel("Add livestream")
                 }
@@ -79,7 +80,7 @@ struct LivestreamsScreen: View {
                 case .completion: CompletionView(model: model)
                 }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .refreshable {
             await model.load()

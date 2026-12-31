@@ -32,7 +32,7 @@ struct MyGearView: View {
                     }
                 }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .refreshable { await model.loadMine() }
     }
@@ -50,8 +50,8 @@ private struct OutRow: View {
                 } else if let dueAt = item.dueAt {
                     VStack(alignment: .trailing, spacing: 2) {
                         Eyebrow("Due", color: Brand.muted, size: 10)
-                        Text(FeatureDates.shortDay(dueAt)).font(.mono(12, .medium)).foregroundStyle(Brand.foreground)
-                        Text(FeatureDates.clock(dueAt)).font(.mono(12)).foregroundStyle(Brand.secondary)
+                        Text(FeatureDates.shortDay(dueAt)).font(.lexend(13, .medium, relativeTo: .footnote)).foregroundStyle(Brand.foreground)
+                        Text(FeatureDates.clock(dueAt)).font(.small).foregroundStyle(Brand.secondary)
                     }
                     .fixedSize()
                     .accessibilityElement(children: .ignore)
@@ -111,7 +111,7 @@ struct GearRow<Trailing: View>: View {
                 .font(.system(size: 18))
                 .foregroundStyle(Brand.green)
                 .frame(width: 40, height: 40)
-                .background(Brand.greenTint, in: RoundedRectangle(cornerRadius: Brand.radius))
+                .background(Brand.raised, in: RoundedRectangle(cornerRadius: Brand.radius))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.name).font(.lexend(16, .medium, relativeTo: .body)).foregroundStyle(Brand.foreground)

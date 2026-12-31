@@ -30,7 +30,7 @@ struct CyclesView: View {
         let now = Date()
         let ordered = CycleSchedule.ordered(page.cycles.cycles, now: now)
         return VStack(alignment: .leading, spacing: 16) {
-            Nameplate(eyebrow: "Package Cycles", title: "\(page.cycles.cyclesPerSemester) cycles this semester",
+            Nameplate(eyebrow: "", title: "\(page.cycles.cyclesPerSemester) cycles this semester",
                       subtitle: "Stages close at 11:59 PM Pacific.") {
                 if page.cycles.canEditCycleCount {
                     Button("Change") { editingCount = true }
@@ -87,7 +87,7 @@ struct CycleCard: View {
                 }
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Brand.greenTint, in: RoundedRectangle(cornerRadius: Brand.radius))
+                .background(Brand.raised, in: RoundedRectangle(cornerRadius: Brand.radius))
                 .accessibilityElement(children: .combine)
             }
             VStack(spacing: 8) {

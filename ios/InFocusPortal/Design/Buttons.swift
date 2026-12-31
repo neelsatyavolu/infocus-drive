@@ -1,23 +1,22 @@
 import SwiftUI
 
-/// Solid InFocus Green with Soft White text. One per view.
+/// The main button: black in light, Soft White in dark. One per view, labeled with a verb.
 struct PrimaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.button)
-            .foregroundStyle(Brand.onBrand)
+            .foregroundStyle(Brand.onPrimary)
             .frame(maxWidth: .infinity, minHeight: 44)
             .padding(.horizontal, 16)
-            .background(configuration.isPressed ? Brand.fillPressed : Brand.fill,
-                        in: RoundedRectangle(cornerRadius: Brand.radius))
-            .opacity(isEnabled ? 1 : 0.45)
+            .background(Brand.primary, in: RoundedRectangle(cornerRadius: Brand.radius))
+            .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
             .contentShape(Rectangle())
     }
 }
 
-/// Outlined: 1px control line, transparent fill, raised fill while pressed.
+/// A quiet fill, no outline.
 struct SecondaryButtonStyle: ButtonStyle {
     var tint: Color = Brand.foreground
     @Environment(\.isEnabled) private var isEnabled
@@ -28,10 +27,9 @@ struct SecondaryButtonStyle: ButtonStyle {
             .foregroundStyle(tint)
             .frame(maxWidth: .infinity, minHeight: 44)
             .padding(.horizontal, 16)
-            .background(configuration.isPressed ? Brand.raised : Color.clear,
+            .background(configuration.isPressed ? Brand.quietPressed : Brand.quiet,
                         in: RoundedRectangle(cornerRadius: Brand.radius))
-            .overlay(RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(Brand.control))
-            .opacity(isEnabled ? 1 : 0.45)
+            .opacity(isEnabled ? 1 : 0.4)
             .contentShape(Rectangle())
     }
 }
@@ -48,7 +46,7 @@ struct QuietButtonStyle: ButtonStyle {
     }
 }
 
-/// Quiet destructive: Danger text in an outline. The filled Danger button is only
+/// Quiet destructive: Danger text on a quiet fill. The filled Danger button is only
 /// for the final "are you sure?" step, which a confirmation dialog provides.
 struct QuietDestructiveButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
@@ -56,9 +54,8 @@ struct QuietDestructiveButtonStyle: ButtonStyle {
             .font(.button)
             .foregroundStyle(Brand.danger)
             .frame(maxWidth: .infinity, minHeight: 44)
-            .background(configuration.isPressed ? Brand.dangerTint : Color.clear,
+            .background(configuration.isPressed ? Brand.dangerTint : Brand.quiet,
                         in: RoundedRectangle(cornerRadius: Brand.radius))
-            .overlay(RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(Brand.danger.opacity(0.6)))
             .contentShape(Rectangle())
     }
 }
@@ -75,7 +72,7 @@ extension ButtonStyle where Self == QuietButtonStyle {
     static var brandQuiet: QuietButtonStyle { QuietButtonStyle() }
 }
 
-/// A filter chip: green fill when selected, quiet outline otherwise.
+/// A round filter chip: the main button's color when selected, a quiet fill otherwise.
 struct Chip: View {
     let title: String
     let selected: Bool
@@ -85,14 +82,22 @@ struct Chip: View {
         Button(action: action) {
             Text(title)
                 .font(.lexend(14, .medium, relativeTo: .subheadline))
-                .foregroundStyle(selected ? Brand.onBrand : Brand.secondary)
-                .padding(.horizontal, 14)
-                .frame(minHeight: 36)
-                .background(selected ? Brand.fill : Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius))
-                .overlay(RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(selected ? Color.clear : Brand.line))
-                .contentShape(Rectangle())
+                .chipSurface(selected: selected)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+extension View {
+    /// The look of a round chip, for chips whose label is more than a word.
+    func chipSurface(selected: Bool) -> some View {
+        foregroundStyle(selected ? Brand.onPrimary : Brand.secondary)
+            .padding(.horizontal, 14)
+            .frame(minHeight: 36)
+            .background(selected ? Brand.primary : Brand.quiet, in: Capsule())
+            .padding(.vertical, 4) // a 44pt touch target
+            .contentShape(Rectangle())
+            .animation(.easeOut(duration: 0.15), value: selected)
     }
 }

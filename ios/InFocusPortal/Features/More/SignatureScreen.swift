@@ -62,7 +62,7 @@ struct SignatureScreen: View {
                 }
                 .card()
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .brandBackground()
         .navigationTitle("Signature")

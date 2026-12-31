@@ -17,7 +17,7 @@ struct ApproveExtensionSheet: View {
     var body: some View {
         let locked = request.lockedTerms(for: viewerId)
         NavigationStack {
-            Form {
+            BrandForm {
                 Section {
                     Text("Cycle \(request.cycleNumber) · \(request.groupLabel). Asked for \(ExtensionRequest.daysLabel(request.requestedDays)).")
                         .font(.bodyText)
@@ -50,8 +50,8 @@ struct ApproveExtensionSheet: View {
             .navigationTitle(grant ? "Grant extension" : "Approve extension")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                BarItem(placement: .confirmationAction) {
                     Button(grant ? "Grant" : "Approve") {
                         Task {
                             saving = true
@@ -84,7 +84,7 @@ struct DenyExtensionSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 Section {
                     Text("Cycle \(request.cycleNumber) · \(request.groupLabel) · \(ExtensionRequest.daysLabel(request.requestedDays))")
                         .font(.bodyText)
@@ -104,8 +104,8 @@ struct DenyExtensionSheet: View {
             .navigationTitle("Deny extension")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                BarItem(placement: .confirmationAction) {
                     Button("Deny", role: .destructive) {
                         Task {
                             saving = true

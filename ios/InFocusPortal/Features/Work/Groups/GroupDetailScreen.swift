@@ -63,14 +63,14 @@ struct GroupDetailScreen: View {
                     }
                 }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .refreshable { await load() }
         .brandBackground()
         .navigationTitle("Group")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
+            BarItem(placement: .primaryAction) {
                 Button { router.openPortal("groups/\(rowId)", title: "Group") } label: { Image(systemName: "safari") }
                     .accessibilityLabel("Open on the Portal")
                     .hiddenInSampleApp()

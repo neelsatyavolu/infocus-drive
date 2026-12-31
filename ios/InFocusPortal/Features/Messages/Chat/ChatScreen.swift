@@ -17,7 +17,7 @@ struct ChatScreen: View {
         .brandBackground()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .principal) {
+            BarItem(placement: .principal) {
                 if let info = model?.info.value {
                     VStack(spacing: 1) {
                         Text(info.title).font(.lexend(16, .semibold, relativeTo: .headline)).lineLimit(1)
@@ -78,7 +78,7 @@ private struct ChatContent: View {
         }
         .toolbar {
             if let peer = model.info.value?.peer {
-                ToolbarItem(placement: .topBarTrailing) {
+                BarItem(placement: .topBarTrailing) {
                     Menu {
                         blockButton(peer)
                         if let latest = latestMessage(from: peer.id) {

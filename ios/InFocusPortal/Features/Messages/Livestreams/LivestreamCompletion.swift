@@ -68,8 +68,7 @@ struct CompletionView: View {
                     .autocorrectionDisabled()
                     .padding(.horizontal, 12)
                     .frame(minHeight: 44)
-                    .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius))
-                    .overlay(RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(Brand.line))
+                    .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.cardRadius))
                 HStack(spacing: 8) {
                     Chip(title: "Everyone", selected: !belowOnly) { belowOnly = false }
                     Chip(title: "Below 100%", selected: belowOnly) { belowOnly = true }
@@ -119,7 +118,7 @@ private struct CreditBar: View {
             let width = geo.size.width
             ZStack(alignment: .leading) {
                 Rectangle().fill(Brand.raised)
-                Rectangle().fill(Brand.greenTint).frame(width: width * CGFloat(min(100, max(earned, projected))) / 100)
+                Rectangle().fill(Brand.raised).frame(width: width * CGFloat(min(100, max(earned, projected))) / 100)
                 Rectangle().fill(Brand.fill).frame(width: width * CGFloat(min(100, earned)) / 100)
             }
         }

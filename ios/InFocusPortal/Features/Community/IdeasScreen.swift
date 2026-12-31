@@ -50,7 +50,7 @@ private struct IdeasContent: View {
 
     private func header(_ payload: IdeasPayload) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Nameplate(eyebrow: "Ideas", title: "Story ideas from around the Bay",
+            Nameplate(eyebrow: "", title: "Story ideas from around the Bay",
                       status: payload.batch != nil && !payload.isLatest ? [StatusTag(text: "Past set")] : [])
             if let batch = payload.batch {
                 (Text(IdeasFormat.runDate(batch.runDate, .long)).foregroundColor(Brand.foreground).fontWeight(.medium)
@@ -176,7 +176,7 @@ private struct IdeaCard: View {
             Text(idea.title).headline(.h3).fixedSize(horizontal: false, vertical: true)
             Text(idea.pitch).font(.bodyText).foregroundStyle(Brand.secondary).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
-                Rectangle().fill(Brand.fill).frame(width: 2)
+                Capsule().fill(Brand.line).frame(width: 3)
                 VStack(alignment: .leading, spacing: 4) {
                     Eyebrow("Paly angle", size: 11)
                     Text(idea.angle).font(.small).foregroundStyle(Brand.foreground).fixedSize(horizontal: false, vertical: true)

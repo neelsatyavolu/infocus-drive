@@ -46,7 +46,7 @@ struct WorkspacesScreen: View {
     }
 
     private func list(_ workspaces: [WorkspaceSummary]) -> some View {
-        List {
+        BrandList {
             ForEach(workspaces) { workspace in
                 Section {
                     if workspace.projects.isEmpty {

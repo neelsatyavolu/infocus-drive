@@ -19,7 +19,7 @@ private struct SeasonToolbarCounter: ViewModifier {
     func body(content: Content) -> some View {
         content.toolbar {
             if shows {
-                ToolbarItem(placement: .topBarTrailing) {
+                BarItem(placement: .topBarTrailing) {
                     Button {
                         router.push(.seasonal(.christmasLeaderboard), on: tab)
                     } label: {

@@ -59,7 +59,7 @@ struct CycleGradesView: View {
     }
 
     private func header(_ grades: CycleGrades) -> some View {
-        Nameplate(eyebrow: "Grade Editor", title: grades.activeCycle?.title ?? "Cycle \(grades.activeCycleNumber)",
+        Nameplate(eyebrow: "", title: grades.activeCycle?.title ?? "Cycle \(grades.activeCycleNumber)",
                   subtitle: subtitle(grades)) {
             Menu {
                 ForEach(grades.cycles) { cycle in

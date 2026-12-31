@@ -10,7 +10,7 @@ iOS 17+, Swift 5 mode, no third-party packages. Generate the project with `xcode
 | Folder | What's in it | Owner |
 |---|---|---|
 | `App/` | `InFocusPortalApp`, `AppDelegate` (push), `AppModel` (phases, sign-in/out, session end, deep links), `RootView`, `SystemAppearance`, `AppConfig` | shell |
-| `Design/` | `Brand` (colors), `Typography` (Lexend, Geist Mono, type scale, `Eyebrow`), `Buttons`, `Components` (`card()`, `Nameplate` with its `status` tags, `SectionHeader`, `StatusTag`, `LiveTag`), `Layout` (`Panel`, `StepList`, `.stickyActionBar`, the web kit's Panel, StepList and StickyActionBar), `StateViews` (`Skeleton`, `SkeletonList`, `ErrorStateView`, `EmptyStateView`, `LoadableView`), `MessageView` | shell (add, don't change) |
+| `Design/` | `Brand` (colors), `Typography` (Lexend, Geist Mono, type scale, `Eyebrow`), `Buttons`, `Bars` (opaque bars, back button, `BarItem`), `BrandList`, `Components` (`card()`, `Nameplate` with its `status` tags, `SectionHeader`, `StatusTag`, `LiveTag`), `Layout` (`Panel`, `StepList`, `.stickyActionBar`, the web kit's Panel, StepList and StickyActionBar), `StateViews` (`Skeleton`, `SkeletonList`, `ErrorStateView`, `EmptyStateView`, `LoadableView`), `MessageView` | shell (add, don't change) |
 | `Networking/` | `PortalClient`, `PortalError`, `PortalJSON`, `Loadable`, `PortalUpload` | shell |
 | `Session/` | `PortalUser` (roles and flags), `SessionStore`, `Preferences` (appearance) | shell |
 | `Navigation/` | `AppTab`, `Route`, `DeepLink`, `Router`, `BadgeCenter`, `RouteDestination`, `MainTabView` | shell |
@@ -142,12 +142,14 @@ Feature agents:
 
 ## Design
 
-Follow the Portal's `DESIGN.md` §10/§13:
-- Ink / Mist 20 surfaces with light and dark (System/Light/Dark in Settings).
-- InFocus Green (`Brand.fill`) only for primary fills with Soft White text (`Brand.onBrand`). `Brand.green` is for small marks and links. Record Red only for a LIVE dot. Errors use `Brand.danger`, never Record Red.
-- Lexend everywhere (`.lexend(size, weight)`, `.h1/.h2/.h3/.bodyText/.small`). `.mono` (Geist Mono) only for data that lines up or ticks: timecodes, counts in columns, IDs.
-- Square plates (`Nameplate` with its 4px green strip) and a 6px radius for everyday UI. Flat: no gradients or shadows. Touch targets at least 44pt. Status never by color alone.
-- Lists: `List` with `.scrollContentBackground(.hidden).brandBackground()`, like More.
+Follow the Portal's `DESIGN.md` §10 (same tokens as the website):
+- Planes instead of outlines: page, `card()` (14pt radius), wells (`Brand.raised`) and quiet fills (`Brand.quiet`). `Brand.line` is for row dividers, `Brand.control` for field borders. No card inside a card, no shadows, no gradients.
+- Main buttons and selected chips are `Brand.primary` (black in light, Soft White in dark). `Brand.green`/`Brand.fill` is for small marks, links and progress, never a button. Record Red only for a LIVE dot. Errors use `Brand.danger`, never Record Red.
+- Lexend everywhere (`.lexend(size, weight)`, `.h1/.h2/.h3/.section/.bodyText/.small`), dates included. `.mono` (Geist Mono) only for timecodes, timers, compared numbers and IDs. Sentence case, no all-caps labels, no wide tracking.
+- `Nameplate` is the page header, right on the page. Leave its eyebrow empty when the bar's title already says it, or use `.quietBarTitle()` when the title repeats.
+- States are a dot and a word (`StatusTag`), never color alone.
+- Bars are opaque, never system glass (`Design/Bars.swift`): `BarItem` instead of `ToolbarItem`, `.holdsBack(_:)` instead of `navigationBarBackButtonHidden`. The tab bar is `Navigation/BrandTabBar.swift`.
+- Lists: `BrandList` / `BrandForm` with `.scrollContentBackground(.hidden).brandBackground()`. Scrolling screens use `.screenPadding()`. Touch targets at least 44pt.
 
 ## DEBUG helpers
 

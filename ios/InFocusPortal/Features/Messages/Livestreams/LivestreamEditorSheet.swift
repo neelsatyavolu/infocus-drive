@@ -30,7 +30,7 @@ struct LivestreamEditorSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 details
                 when
                 credit
@@ -60,8 +60,8 @@ struct LivestreamEditorSheet: View {
             .navigationTitle(event == nil ? "New livestream" : "Edit livestream")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                BarItem(placement: .confirmationAction) {
                     if model.busy != nil {
                         ProgressView()
                     } else {

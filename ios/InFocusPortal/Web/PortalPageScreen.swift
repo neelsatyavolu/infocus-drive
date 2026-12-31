@@ -33,7 +33,7 @@ struct PortalPageScreen: View {
         .navigationTitle(page.title ?? web.title ?? "Portal")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            BarItem(placement: .topBarTrailing) {
                 Menu {
                     if web.canGoBack {
                         Button("Back in this page", systemImage: "chevron.backward") { web.webView.goBack() }

@@ -23,15 +23,15 @@ struct DayEditorView: View {
                         SkeletonList(rows: 3)
                     }
                 }
-                .padding(Brand.gutter)
+                .screenPadding()
             }
             .brandBackground()
             .navigationTitle("Edit " + CalendarDates.weekdayShort(date) + " " + CalendarDates.dayNumber(date))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                BarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
                 if editor?.busy == true {
-                    ToolbarItem(placement: .principal) { ProgressView().accessibilityLabel("Saving") }
+                    BarItem(placement: .principal) { ProgressView().accessibilityLabel("Saving") }
                 }
             }
             .namePicker($picker)

@@ -37,12 +37,12 @@ struct DecisionSheet: View {
                     .buttonStyle(.brandSecondary)
                     .disabled(busy)
             }
-            .padding(Brand.gutter)
+            .screenPadding()
             .brandBackground()
             .navigationTitle(stageTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(busy) }
+                BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(busy) }
             }
         }
         .presentationDetents([.medium, .large])

@@ -12,7 +12,7 @@ struct StudentGradebookView: View {
         LoadableView(state, retry: { Task { await load() } }) { book in
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Nameplate(eyebrow: "Gradebook", title: book.student.displayName, subtitle: book.student.email) {
+                    Nameplate(eyebrow: "", title: book.student.displayName, subtitle: book.student.email) {
                         VStack(alignment: .trailing, spacing: 2) {
                             Text(book.estimated.letter ?? "—").font(.mono(28, .medium))
                             Text(GradeEditorLogic.percent(book.estimated.percentage)).font(.mono(13)).foregroundStyle(Brand.muted)
@@ -23,7 +23,7 @@ struct StudentGradebookView: View {
                     categories(book.estimated)
                     cycles(book)
                 }
-                .padding(Brand.gutter)
+                .screenPadding()
             }
             .refreshable { await load() }
         }

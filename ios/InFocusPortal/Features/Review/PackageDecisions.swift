@@ -103,7 +103,7 @@ struct ReviewDecisionButtons: View {
                     }
                     if actions.approve {
                         Button(action: onApprove) {
-                            if busy { ProgressView().tint(Brand.onBrand) } else { Label("Approve", systemImage: "checkmark") }
+                            if busy { ProgressView().tint(Brand.onPrimary) } else { Label("Approve", systemImage: "checkmark") }
                         }
                         .buttonStyle(.brandPrimary)
                     }

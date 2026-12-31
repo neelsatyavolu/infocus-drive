@@ -40,7 +40,7 @@ struct MemberDetailScreen: View {
                     otherCycles(others, member: member)
                 }
             }
-            .padding(Brand.gutter)
+            .screenPadding()
         }
         .scrollDismissesKeyboard(.interactively)
     }
@@ -79,7 +79,7 @@ struct MemberDetailScreen: View {
 
     @ToolbarContentBuilder private var stepper: some ToolbarContent {
         let index = order.firstIndex(of: memberId)
-        ToolbarItemGroup(placement: .primaryAction) {
+        BarItem(placement: .primaryAction) {
             Button { step(-1) } label: { Label("Previous member", systemImage: "chevron.up") }
                 .disabled(index == nil || index == 0)
             Button { step(1) } label: { Label("Next member", systemImage: "chevron.down") }
@@ -126,8 +126,7 @@ struct MemberNoteEditor: View {
                 .scrollContentBackground(.hidden)
                 .frame(minHeight: minHeight)
                 .padding(8)
-                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius))
-                .overlay(RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(Brand.line))
+                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.cardRadius))
                 .accessibilityLabel("\(MembersLogic.tabTitle(cycle)) notes")
             if case .failed(let message) = state {
                 HStack {

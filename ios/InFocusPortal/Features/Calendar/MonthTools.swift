@@ -22,13 +22,13 @@ struct MonthTools: ViewModifier {
                         .foregroundStyle(notice.isError ? Brand.danger : Brand.green)
                         .padding(12)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(notice.isError ? Brand.dangerTint : Brand.greenTint)
+                        .background(notice.isError ? Brand.dangerTint : Brand.raised)
                         .onTapGesture { self.notice = nil }
                 }
             }
             .toolbar {
                 if let month = store.month(monthKey), month.canEdit {
-                    ToolbarItem(placement: .primaryAction) { menu(month) }
+                    BarItem(placement: .primaryAction) { menu(month) }
                 }
             }
             .sheet(isPresented: $showCounts) { CastCountsView() }

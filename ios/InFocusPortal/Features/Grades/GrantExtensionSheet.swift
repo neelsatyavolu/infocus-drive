@@ -29,7 +29,7 @@ struct GrantExtensionSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 Section {
                     Picker("Cycle", selection: $cycle) {
                         ForEach(cycleNumbers.contains(cycle) ? cycleNumbers : cycleNumbers + [cycle], id: \.self) {
@@ -67,8 +67,8 @@ struct GrantExtensionSheet: View {
             .navigationTitle("Grant an extension")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(saving) }
-                ToolbarItem(placement: .confirmationAction) {
+                BarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(saving) }
+                BarItem(placement: .confirmationAction) {
                     Button("Grant") { Task { await grant() } }
                         .disabled(saving || group == nil || selected.isEmpty || !ExtensionRequest.isValidDays(days))
                 }

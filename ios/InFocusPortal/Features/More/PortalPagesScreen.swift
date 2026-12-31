@@ -8,7 +8,7 @@ struct PortalPagesScreen: View {
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        List {
+        BrandList {
             if let user = session.user {
                 ForEach(PortalPagesCatalog.sections(for: user, config: .shared)) { section in
                     Section(section.title) {
