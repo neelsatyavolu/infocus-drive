@@ -11,7 +11,7 @@ iOS 17+, Swift 5 mode, no third-party packages. Generate the project with `xcode
 |---|---|---|
 | `App/` | `InFocusPortalApp`, `AppDelegate` (push), `AppModel` (phases, sign-in/out, session end, deep links), `RootView`, `SystemAppearance`, `AppConfig` | shell |
 | `Design/` | `Brand` (colors), `Typography` (Lexend, Geist Mono, type scale, `Eyebrow`), `Buttons`, `Bars` (opaque bars, back button, `BarItem`), `BrandList`, `Components` (`card()`, `Nameplate` with its `status` tags, `SectionHeader`, `StatusTag`, `LiveTag`), `Layout` (`Panel`, `StepList`, `.stickyActionBar`, the web kit's Panel, StepList and StickyActionBar), `StateViews` (`Skeleton`, `SkeletonList`, `ErrorStateView`, `EmptyStateView`, `LoadableView`), `MessageView` | shell (add, don't change) |
-| `Networking/` | `PortalClient`, `PortalError`, `PortalJSON`, `Loadable`, `PortalUpload` | shell |
+| `Networking/` | `PortalClient`, `PortalError`, `PortalClosure` (the Portal's "closed to students" notice, shown by `App/PortalClosedView`; words and times come from the Portal), `PortalJSON`, `Loadable`, `PortalUpload` | shell |
 | `Session/` | `PortalUser` (roles and flags), `SessionStore`, `Preferences` (appearance) | shell |
 | `Navigation/` | `AppTab`, `Route`, `DeepLink`, `Router`, `BadgeCenter`, `RouteDestination`, `MainTabView` | shell |
 | `Features/Work/` | `HomeTab`, `WorkTab`, `WorkRoute`, `WorkDestination`; `Packages/` (student stages: cycle guide, brainstorming, A-roll/B-roll, Initial Cut, Final Cut, uploads), `Groups/` (producer review of every stage, Final Cut grading, Package of the Cycle), `Shared/` (stage feedback thread, media views) | **Work agent** (Home, my packages and stages, Groups review) |

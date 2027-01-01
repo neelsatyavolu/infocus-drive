@@ -17,8 +17,13 @@ struct RootView: View {
             case .emailSignIn:
                 if let web = model.signInWeb { EmailSignInScreen(web: web) }
             case .signedIn:
-                SignedInRoot()
-                    .transition(.opacity)
+                if let closure = model.closure {
+                    PortalClosedView(closure: closure)
+                        .transition(.opacity)
+                } else {
+                    SignedInRoot()
+                        .transition(.opacity)
+                }
             case .unconfigured:
                 MessageView(title: "This build has no Portal address",
                             message: "Set INFOCUS_PORTAL_HOST in Config/Portal.local.xcconfig and build again.")
@@ -33,6 +38,7 @@ struct RootView: View {
             }
         }
         .animation(.easeOut(duration: 0.25), value: model.phase)
+        .animation(.easeOut(duration: 0.25), value: model.closure)
         .animation(.easeOut(duration: 0.2), value: model.sampleNotice)
         .environment(model.session)
         .environment(model.router)

@@ -16,20 +16,25 @@ struct PortalClient: Sendable {
     private let session: URLSession
     private let cookies: CookieSource
     private let onUnauthorized: @Sendable () async -> Void
+    private let onClosed: @Sendable (PortalClosure) async -> Void
 
     init(portal: URL, session: URLSession = PortalClient.urlSession, cookies: @escaping CookieSource,
-         onUnauthorized: @escaping @Sendable () async -> Void = {}) {
+         onUnauthorized: @escaping @Sendable () async -> Void = {},
+         onClosed: @escaping @Sendable (PortalClosure) async -> Void = { _ in }) {
         self.portal = portal
         self.session = session
         self.cookies = cookies
         self.onUnauthorized = onUnauthorized
+        self.onClosed = onClosed
     }
 
-    /// The live client: the web view's cookies; a 401 sends the app back to sign-in.
+    /// The live client: the web view's cookies; a 401 sends the app back to sign-in, and the
+    /// Portal's closed notice covers the app.
     static func live(portal: URL) -> PortalClient {
         PortalClient(portal: portal,
                      cookies: { await PortalCookies.forPortal(portal) },
-                     onUnauthorized: { await AppModel.shared.sessionEnded() })
+                     onUnauthorized: { await AppModel.shared.sessionEnded() },
+                     onClosed: { await AppModel.shared.portalClosed($0) })
     }
 
     static let urlSession: URLSession = {
@@ -146,6 +151,7 @@ struct PortalClient: Sendable {
         guard (200..<300).contains(status) else {
             let error = PortalError.from(status: status, message: PortalJSON.errorMessage(data))
             if error == .unauthorized { await onUnauthorized() }
+            if let closure = PortalClosure.from(data) { await onClosed(closure) }
             throw error
         }
         return (data, response)

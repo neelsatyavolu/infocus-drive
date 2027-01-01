@@ -15,6 +15,8 @@ final class AppModel: ObservableObject {
     @Published var offeringNotifications = false
     /// A short note at the bottom of the screen ("Sample app: changes aren't saved.").
     @Published private(set) var sampleNotice: String?
+    /// Set while the Portal is closed to this person; `PortalClosedView` covers the app.
+    @Published private(set) var closure: PortalClosure?
     private var sampleNoticeTask: Task<Void, Never>?
 
     let config: AppConfig
@@ -49,6 +51,14 @@ final class AppModel: ObservableObject {
             return
         }
         #if DEBUG
+        // The closed screen: `-InFocusStubClosed YES`.
+        if UserDefaults.standard.bool(forKey: "InFocusStubClosed") {
+            phase = .signedIn
+            closure = PortalClosure(title: "The InFocus Portal is temporarily closed",
+                                    message: "The Producer Team is revising the Class Rules and Course Guide for this semester, and the Portal is being updated to reflect the new guidelines. Thank you for your patience during this closure.",
+                                    reopensAt: nil, reopensLabel: "Thursday, January 7 at 9:00 AM")
+            return
+        }
         // Screens without a Portal: `-InFocusStubSession student -InFocusOpen settings`.
         let defaults = UserDefaults.standard
         if let kind = defaults.string(forKey: "InFocusStubSession") {
@@ -92,6 +102,7 @@ final class AppModel: ObservableObject {
         SampleMode.set(sampleOnly)
         BlockList.shared.use(account: session.user?.email)
         router.sampleOnly = sampleOnly
+        guard closure == nil else { return } // the rest waits until the Portal reopens
         if let page = takePendingPage() { router.open(page) }
         if !sampleOnly { await badges.refresh(using: client) }
     }
@@ -150,7 +161,23 @@ final class AppModel: ObservableObject {
         phase = .welcome
     }
 
+    /// A Portal call answered with the closed notice.
+    func portalClosed(_ notice: PortalClosure) {
+        guard phase == .signedIn, closure != notice else { return }
+        closure = notice
+    }
+
+    /// Asks the Portal again; the app opens as usual once it answers.
+    func checkReopened() async {
+        guard closure != nil,
+              (try? await client.get("api/profile", as: SessionStore.Profile.self)) != nil,
+              phase == .signedIn else { return }
+        closure = nil
+        await enterApp()
+    }
+
     private func resetSignedInState() {
+        closure = nil
         SampleMode.set(false)
         BlockList.shared.use(account: nil)
         session.clear()
@@ -161,7 +188,7 @@ final class AppModel: ObservableObject {
 
     private func didSignIn() async {
         await PushRegistrar.shared.sync(force: true)
-        if !UserDefaults.standard.bool(forKey: Self.notificationsOfferedKey),
+        if closure == nil, !UserDefaults.standard.bool(forKey: Self.notificationsOfferedKey),
            await PushRegistrar.shared.shouldOfferPermission() {
             offeringNotifications = true
         }
@@ -198,6 +225,10 @@ final class AppModel: ObservableObject {
     func becameActive() {
         UNUserNotificationCenter.current().setBadgeCount(0)
         guard phase == .signedIn, session.user?.sampleOnly != true else { return }
+        if closure != nil {
+            Task { await checkReopened() }
+            return
+        }
         Task { await badges.refresh(using: client) }
     }
 }

@@ -99,6 +99,33 @@ final class PortalClientTests: XCTestCase {
         await fulfillment(of: [ended], timeout: 1)
     }
 
+    func testTheClosedNoticeReachesTheAppInThePortalsWords() async {
+        let closed = expectation(description: "closed")
+        StubProtocol.handler = { _ in
+            (403, Data(#"{"error":{"message":"Closed until Thursday.","details":{"code":"PORTAL_CLOSED","title":"Closed","message":"Back soon.","reopensAt":"2027-01-07T17:00:00.000Z","reopensLabel":"Thursday"}}}"#.utf8))
+        }
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubProtocol.self]
+        let client = PortalClient(portal: portal, session: URLSession(configuration: config), cookies: { [] }, onClosed: { notice in
+            XCTAssertEqual(notice, PortalClosure(title: "Closed", message: "Back soon.",
+                                                 reopensAt: Date(timeIntervalSince1970: 1_799_341_200), reopensLabel: "Thursday"))
+            closed.fulfill()
+        })
+        do {
+            let _: PortalJSON.Empty = try await client.get("api/profile")
+            XCTFail("expected an error")
+        } catch {
+            XCTAssertEqual(error as? PortalError, .forbidden("Closed until Thursday."))
+        }
+        await fulfillment(of: [closed], timeout: 1)
+    }
+
+    func testOtherErrorsAreNotAClosure() {
+        XCTAssertNil(PortalClosure.from(Data(#"{"error":{"message":"Forbidden"}}"#.utf8)))
+        XCTAssertNil(PortalClosure.from(Data(#"{"error":{"message":"No","details":{"code":"OTHER"}}}"#.utf8)))
+        XCTAssertNil(PortalClosure.from(Data()))
+    }
+
     func testStatusMapping() {
         XCTAssertEqual(PortalError.from(status: 403, message: "Forbidden").errorDescription, "You don't have access to this.")
         XCTAssertEqual(PortalError.from(status: 404, message: nil), .notFound)
